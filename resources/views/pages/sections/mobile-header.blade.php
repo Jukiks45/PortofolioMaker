@@ -14,7 +14,22 @@
                 </div>
             </div>
             <div class="vl-offcanvas-menu d-lg-none mb-40">
-                <nav></nav>
+                <nav class="vl-mobile-menu-active"></nav>
+            </div>
+            <div class="vl-offcanvas-auth mt-4">
+                @auth
+                    <p class="text-white">Halo, {{ auth()->user()->name }}</p>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="vl-btn1 w-100">
+                            Logout
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="vl-btn1 w-100 d-block text-center">
+                        Login Sekarang
+                    </a>
+                @endauth
             </div>
             <div class="space20"></div>
             <div class="vl-offcanvas-info">

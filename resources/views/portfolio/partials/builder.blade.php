@@ -22,12 +22,30 @@
 
     {{-- FORM HEADER --}}
     <div class="form-header">
-        <h2><i class="fas fa-user-plus me-2"></i>Buat Portfolio Baru</h2>
+<h2>
+    @if(isset($portfolio))
+        <i class="fas fa-edit me-2"></i>Edit Portfolio
+    @else
+        <i class="fas fa-user-plus me-2"></i>Buat Portfolio Baru
+    @endif
+</h2>
         <p>Isi data diri Anda untuk membuat portfolio profesional</p>
     </div>
 
-    <form id="portfolio-form" action="{{ route('portfolio.store') }}" method="POST" enctype="multipart/form-data">
+    <form id="portfolio-form"
+        action="{{ isset($portfolio) ? route('portfolio.update', $portfolio->id) : route('portfolio.store') }}"
+        method="POST"
+        enctype="multipart/form-data">
+
         @csrf
+
+        @if(isset($portfolio))
+            @method('PUT')
+        @endif
+
+        @if(isset($selectedTemplateId))
+            <input type="hidden" name="template_id" value="{{ $selectedTemplateId }}">
+        @endif
 
         {{-- ===== INFORMASI DASAR ===== --}}
         <div class="form-section">
@@ -39,56 +57,79 @@
                     Foto Profil
                 </label>
                 <input type="file" class="form-control" id="profile_photo" name="profile_photo" accept="image/*">
-                <img id="photo-preview" alt="Photo preview">
+                @php
+                    $photoPath = $portfolio->data['profile_photo'] ?? null;
+                    if (!$photoPath && auth()->user()?->avatar) {
+                        $photoPath = auth()->user()->avatar;
+                        echo '<input type="hidden" name="use_avatar" value="1">';
+                    }
+                    
+                    $fullUrl = null;
+                    if ($photoPath) {
+                        if (str_starts_with($photoPath, 'profiles/')) {
+                            $fullUrl = asset('storage/' . $photoPath);
+                        } else {
+                            $fullUrl = asset($photoPath);
+                        }
+                    }
+                @endphp
+                
+                <img id="photo-preview" src="{{ $fullUrl }}" alt="Photo preview" style="display: {{ $fullUrl ? 'block' : 'none' }};">
             </div>
 
             <div class="row g-3">
                 <div class="col-md-6">
                     <div class="form-floating">
                         <input type="text" class="form-control" id="name" name="name"
-                            placeholder="Nama Lengkap" required>
+                            placeholder="Nama Lengkap" required
+                            value="{{ $portfolio->data['name'] ?? (auth()->user()->name ?? '') }}">
                         <label for="name">Nama Lengkap <span class="text-danger">*</span></label>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
                         <input type="text" class="form-control" id="job_title" name="job_title"
-                            placeholder="Jabatan" required>
+                            placeholder="Jabatan" required
+                            value="{{ $portfolio->data['job_title'] ?? (auth()->user()->job_title ?? '') }}">
                         <label for="job_title">Jabatan / Pekerjaan <span class="text-danger">*</span></label>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
                         <input type="email" class="form-control" id="email" name="email"
-                            placeholder="Email" required>
+                            placeholder="Email" required
+                            value="{{ $portfolio->data['email'] ?? (auth()->user()->email ?? '') }}">
                         <label for="email">Email <span class="text-danger">*</span></label>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
                         <input type="tel" class="form-control" id="phone" name="phone"
-                            placeholder="Nomor HP">
+                            placeholder="Nomor HP"
+                            value="{{ $portfolio->data['phone'] ?? (auth()->user()->phone ?? '') }}">
                         <label for="phone">Nomor HP</label>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
                         <input type="text" class="form-control" id="location" name="location"
-                            placeholder="Lokasi">
+                            placeholder="Lokasi"
+                            value="{{ $portfolio->data['location'] ?? (auth()->user()->location ?? '') }}">
                         <label for="location">Lokasi</label>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
                         <input type="url" class="form-control" id="website" name="website"
-                            placeholder="Website">
+                            placeholder="Website"
+                            value="{{ $portfolio->data['website'] ?? (auth()->user()->website ?? '') }}">
                         <label for="website">Website / Portfolio URL</label>
                     </div>
                 </div>
                 <div class="col-12">
                     <div class="form-floating">
                         <textarea class="form-control" id="about" name="about"
-                            placeholder="Tentang Saya" style="height:110px;"></textarea>
+                            placeholder="Tentang Saya" style="height:110px;">{{ $portfolio->data['about'] ?? (auth()->user()->bio ?? '') }}</textarea>
                         <label for="about">Tentang Saya</label>
                     </div>
                 </div>
@@ -98,45 +139,52 @@
         {{-- ===== PENDIDIKAN ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-graduation-cap"></i>Pendidikan</h4>
-            <div id="education-container">
-                <div class="education-item">
-                    <button type="button" class="remove-item" onclick="removeItem(this)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="education_institution[]" placeholder="Institusi">
-                                <label>Institusi / Universitas</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="education_degree[]" placeholder="Gelar">
-                                <label>Gelar</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="education_field[]" placeholder="Jurusan">
-                                <label>Jurusan</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating">
-                                <input type="number" class="form-control" name="education_start_year[]" placeholder="Tahun Mulai">
-                                <label>Tahun Mulai</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating">
-                                <input type="number" class="form-control" name="education_end_year[]" placeholder="Tahun Selesai">
-                                <label>Tahun Selesai</label>
-                            </div>
-                        </div>
-                    </div>
+<div id="education-container">
+    @foreach($portfolio->data['education_institution'] ?? [''] as $i => $val)
+    <div class="education-item">
+        <button type="button" class="remove-item" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="education_institution[]" placeholder="Institusi"
+                        value="{{ $portfolio->data['education_institution'][$i] ?? '' }}">
+                    <label>Institusi / Universitas</label>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="education_degree[]" placeholder="Gelar"
+                        value="{{ $portfolio->data['education_degree'][$i] ?? '' }}">
+                    <label>Gelar</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="education_field[]" placeholder="Jurusan"
+                        value="{{ $portfolio->data['education_field'][$i] ?? '' }}">
+                    <label>Jurusan</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input type="number" class="form-control" name="education_start_year[]" placeholder="Tahun Mulai"
+                        value="{{ $portfolio->data['education_start_year'][$i] ?? '' }}">
+                    <label>Tahun Mulai</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input type="number" class="form-control" name="education_end_year[]" placeholder="Tahun Selesai"
+                        value="{{ $portfolio->data['education_end_year'][$i] ?? '' }}">
+                    <label>Tahun Selesai</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endforeach
+</div>
             <button type="button" class="add-item-btn" onclick="addEducation()">
                 <i class="fas fa-plus"></i> Tambah Pendidikan
             </button>
@@ -145,51 +193,58 @@
         {{-- ===== PENGALAMAN KERJA ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-briefcase"></i>Pengalaman Kerja</h4>
-            <div id="experience-container">
-                <div class="experience-item">
-                    <button type="button" class="remove-item" onclick="removeItem(this)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="experience_company[]" placeholder="Perusahaan">
-                                <label>Perusahaan</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="experience_position[]" placeholder="Jabatan">
-                                <label>Jabatan</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="experience_location[]" placeholder="Lokasi">
-                                <label>Lokasi</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating">
-                                <input type="month" class="form-control" name="experience_start_date[]" placeholder="Mulai">
-                                <label>Tanggal Mulai</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating">
-                                <input type="month" class="form-control" name="experience_end_date[]" placeholder="Selesai">
-                                <label>Tanggal Selesai</label>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <textarea class="form-control" name="experience_description[]" placeholder="Deskripsi" style="height:90px;"></textarea>
-                                <label>Deskripsi Pekerjaan</label>
-                            </div>
-                        </div>
-                    </div>
+<div id="experience-container">
+    @foreach($portfolio->data['experience_company'] ?? [''] as $i => $val)
+    <div class="experience-item">
+        <button type="button" class="remove-item" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="experience_company[]" placeholder="Perusahaan"
+                        value="{{ $val }}">
+                    <label>Perusahaan</label>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="experience_position[]" placeholder="Jabatan"
+                        value="{{ $portfolio->data['experience_position'][$i] ?? '' }}">
+                    <label>Jabatan</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="experience_location[]" placeholder="Lokasi"
+                        value="{{ $portfolio->data['experience_location'][$i] ?? '' }}">
+                    <label>Lokasi</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input type="month" class="form-control" name="experience_start_date[]" placeholder="Mulai"
+                        value="{{ $portfolio->data['experience_start_date'][$i] ?? '' }}">
+                    <label>Tanggal Mulai</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input type="month" class="form-control" name="experience_end_date[]" placeholder="Selesai"
+                        value="{{ $portfolio->data['experience_end_date'][$i] ?? '' }}">
+                    <label>Tanggal Selesai</label>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-floating">
+                    <textarea class="form-control" name="experience_description[]" placeholder="Deskripsi" style="height:90px;">{{ $portfolio->data['experience_description'][$i] ?? '' }}</textarea>
+                    <label>Deskripsi Pekerjaan</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endforeach
+</div>
             <button type="button" class="add-item-btn" onclick="addExperience()">
                 <i class="fas fa-plus"></i> Tambah Pengalaman
             </button>
@@ -199,6 +254,7 @@
         <div class="form-section">
             <h4><i class="fas fa-star"></i>Keterampilan</h4>
             <div id="skills-container">
+                @foreach($portfolio->data['skill_name'] ?? [''] as $i => $skill)
                 <div class="skill-item">
                     <button type="button" class="remove-item" onclick="removeItem(this)">
                         <i class="fas fa-times"></i>
@@ -206,23 +262,25 @@
                     <div class="row g-3">
                         <div class="col-md-8">
                             <div class="form-floating">
-                                <input type="text" class="form-control" name="skill_name[]" placeholder="Nama">
+                                <input type="text" class="form-control" name="skill_name[]" placeholder="Nama"
+                                    value="{{ $skill }}">
                                 <label>Nama Keterampilan</label>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating">
                                 <select class="form-select" name="skill_level[]">
-                                    <option value="Pemula">Pemula</option>
-                                    <option value="Menengah">Menengah</option>
-                                    <option value="Mahir">Mahir</option>
-                                    <option value="Ahli">Ahli</option>
+                                    <option value="Pemula" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Pemula' ? 'selected' : '' }}>Pemula</option>
+                                    <option value="Menengah" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Menengah' ? 'selected' : '' }}>Menengah</option>
+                                    <option value="Mahir" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Mahir' ? 'selected' : '' }}>Mahir</option>
+                                    <option value="Ahli" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Ahli' ? 'selected' : '' }}>Ahli</option>
                                 </select>
                                 <label>Tingkat</label>
                             </div>
                         </div>
                     </div>
                 </div>
+                @endforeach
             </div>
             <button type="button" class="add-item-btn" onclick="addSkill()">
                 <i class="fas fa-plus"></i> Tambah Keterampilan
@@ -232,17 +290,20 @@
         {{-- ===== BAHASA ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-language"></i>Bahasa</h4>
-            <div id="language-container">
-                <div class="language-item">
-                    <button type="button" class="remove-item" onclick="removeItem(this)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="form-floating">
-                        <input type="text" class="form-control" name="language[]" placeholder="Bahasa">
-                        <label>Nama Bahasa</label>
-                    </div>
-                </div>
-            </div>
+<div id="language-container">
+    @foreach($portfolio->data['language'] ?? [''] as $i => $val)
+    <div class="language-item">
+        <button type="button" class="remove-item" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="form-floating">
+            <input type="text" class="form-control" name="language[]" placeholder="Bahasa"
+                value="{{ $val }}">
+            <label>Nama Bahasa</label>
+        </div>
+    </div>
+    @endforeach
+</div>
             <button type="button" class="add-item-btn" onclick="addLanguage()">
                 <i class="fas fa-plus"></i> Tambah Bahasa
             </button>
@@ -251,17 +312,20 @@
         {{-- ===== SERTIFIKASI ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-certificate"></i>Sertifikasi</h4>
-            <div id="certification-container">
-                <div class="cert-item">
-                    <button type="button" class="remove-item" onclick="removeItem(this)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="form-floating">
-                        <input type="text" class="form-control" name="certification[]" placeholder="Nama Sertifikasi">
-                        <label>Nama Sertifikasi</label>
-                    </div>
-                </div>
-            </div>
+<div id="certification-container">
+    @foreach($portfolio->data['certification'] ?? [''] as $i => $val)
+    <div class="cert-item">
+        <button type="button" class="remove-item" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="form-floating">
+            <input type="text" class="form-control" name="certification[]" placeholder="Nama Sertifikasi"
+                value="{{ $val }}">
+            <label>Nama Sertifikasi</label>
+        </div>
+    </div>
+    @endforeach
+</div>
             <button type="button" class="add-item-btn" onclick="addCertification()">
                 <i class="fas fa-plus"></i> Tambah Sertifikasi
             </button>
@@ -270,33 +334,37 @@
         {{-- ===== PROYEK ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-project-diagram"></i>Proyek</h4>
-            <div id="projects-container">
-                <div class="project-item">
-                    <button type="button" class="remove-item" onclick="removeItem(this)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="project_name[]" placeholder="Nama Proyek">
-                                <label>Nama Proyek</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="url" class="form-control" name="project_url[]" placeholder="URL Proyek">
-                                <label>URL Proyek</label>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-floating">
-                                <textarea class="form-control" name="project_description[]" placeholder="Deskripsi" style="height:90px;"></textarea>
-                                <label>Deskripsi Proyek</label>
-                            </div>
-                        </div>
-                    </div>
+<div id="projects-container">
+    @foreach($portfolio->data['project_name'] ?? [''] as $i => $val)
+    <div class="project-item">
+        <button type="button" class="remove-item" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="project_name[]" placeholder="Nama Proyek"
+                        value="{{ $val }}">
+                    <label>Nama Proyek</label>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="url" class="form-control" name="project_url[]" placeholder="URL Proyek"
+                        value="{{ $portfolio->data['project_url'][$i] ?? '' }}">
+                    <label>URL Proyek</label>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-floating">
+                    <textarea class="form-control" name="project_description[]" placeholder="Deskripsi" style="height:90px;">{{ $portfolio->data['project_description'][$i] ?? '' }}</textarea>
+                    <label>Deskripsi Proyek</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endforeach
+</div>
             <button type="button" class="add-item-btn" onclick="addProject()">
                 <i class="fas fa-plus"></i> Tambah Proyek
             </button>
@@ -305,39 +373,45 @@
         {{-- ===== REFERENSI ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-user-friends"></i>Referensi</h4>
-            <div id="reference-container">
-                <div class="reference-item">
-                    <button type="button" class="remove-item" onclick="removeItem(this)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="reference_name[]" placeholder="Nama">
-                                <label>Nama</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="reference_position[]" placeholder="Jabatan">
-                                <label>Jabatan</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" name="reference_company[]" placeholder="Perusahaan">
-                                <label>Perusahaan</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-floating">
-                                <input type="tel" class="form-control" name="reference_phone[]" placeholder="No. HP">
-                                <label>Nomor HP</label>
-                            </div>
-                        </div>
-                    </div>
+<div id="reference-container">
+    @foreach($portfolio->data['reference_name'] ?? [''] as $i => $val)
+    <div class="reference-item">
+        <button type="button" class="remove-item" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="reference_name[]" placeholder="Nama"
+                        value="{{ $val }}">
+                    <label>Nama</label>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="reference_position[]" placeholder="Jabatan"
+                        value="{{ $portfolio->data['reference_position'][$i] ?? '' }}">
+                    <label>Jabatan</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" name="reference_company[]" placeholder="Perusahaan"
+                        value="{{ $portfolio->data['reference_company'][$i] ?? '' }}">
+                    <label>Perusahaan</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="tel" class="form-control" name="reference_phone[]" placeholder="No. HP"
+                        value="{{ $portfolio->data['reference_phone'][$i] ?? '' }}">
+                    <label>Nomor HP</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endforeach
+</div>
             <button type="button" class="add-item-btn" onclick="addReference()">
                 <i class="fas fa-plus"></i> Tambah Referensi
             </button>
@@ -355,8 +429,16 @@
             </a>
             @endauth
             <button type="submit" class="btn btn-primary">
-                Selanjutnya: Pilih Template
-                <i class="fas fa-arrow-right ms-2"></i>
+                @if(isset($portfolio))
+                    Update & Lihat Preview
+                    <i class="fas fa-eye ms-2"></i>
+                @elseif(isset($selectedTemplateId))
+                    Simpan & Lihat Preview
+                    <i class="fas fa-eye ms-2"></i>
+                @else
+                    Selanjutnya: Pilih Template
+                    <i class="fas fa-arrow-right ms-2"></i>
+                @endif
             </button>
         </div>
 

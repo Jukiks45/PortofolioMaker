@@ -143,21 +143,13 @@
     {{-- ACTIONS — konsisten dengan semua tahap lain --}}
     <div class="actions">
         {{-- BACK & EDIT BUTTONS --}}
-        @auth
-            <a href="{{ route('portfolio.template', $portfolio->id) }}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left me-1"></i> Kembali
-            </a>
-            <a href="{{ route('portfolio.create') }}" class="btn btn-secondary">
-                <i class="fas fa-edit me-1"></i> Edit Data
-            </a>
-        @else
-            <a href="{{ route('guest.portfolio.template', $portfolio->id) }}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left me-1"></i> Kembali
-            </a>
-            <a href="{{ route('guest.portfolio.create') }}" class="btn btn-secondary">
-                <i class="fas fa-edit me-1"></i> Edit Data
-            </a>
-        @endauth
+
+        <a href="{{ route('portfolio.template', $portfolio->id) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Kembali
+        </a>
+        <a href="{{ route('portfolio.edit', $portfolio->id) }}" class="btn btn-secondary">
+            <i class="fas fa-edit me-1"></i> Edit Data
+        </a>
 
         {{-- PAYMENT / DOWNLOAD BUTTON --}}
         @if (!$portfolio->is_paid)
@@ -183,9 +175,8 @@
 </script>
 
 <script>
-
-// Template configuration
-const templates = {
+    // Template configuration
+    const templates = {
         'modern': {
             name: 'Modern Resume',
             style: 'Minimalist'
@@ -221,8 +212,14 @@ const templates = {
     function populatePreview(data, storageBase) {
         // Profile Photo
         if (data.profile_photo) {
-            document.getElementById('preview-photo').src =
-                storageBase + '/' + data.profile_photo;
+            let photoUrl = data.profile_photo;
+            if (photoUrl.startsWith('profiles/')) {
+                photoUrl = storageBase + '/' + photoUrl;
+            } else if (!photoUrl.startsWith('http') && !photoUrl.startsWith('/')) {
+                // Berarti path relatif seperti 'uploads/avatars/...'
+                photoUrl = window.location.origin + '/' + photoUrl;
+            }
+            document.getElementById('preview-photo').src = photoUrl;
         }
 
         // Basic info
@@ -359,7 +356,9 @@ const templates = {
                             })
                             .catch(error => {
                                 console.error('Error:', error);
-                                showToast("Gagal memperbarui status pembayaran. Halaman akan dimuat ulang.", "error");
+                                showToast(
+                                    "Gagal memperbarui status pembayaran. Halaman akan dimuat ulang.",
+                                    "error");
                                 setTimeout(() => {
                                     window.location.reload();
                                 }, 1500);
@@ -376,7 +375,8 @@ const templates = {
                     },
                     onClose: function() {
                         // User menutup popup pembayaran tanpa menyelesaikan
-                        showToast("Pembayaran dibatalkan. Silakan coba lagi saat Anda siap.", "warning");
+                        showToast("Pembayaran dibatalkan. Silakan coba lagi saat Anda siap.",
+                        "warning");
                     }
                 });
             })

@@ -27,19 +27,19 @@
                         Account Information
                     </h5>
 
-                    <form>
-
+                    <form action="{{ route('profile.update') }}" method="POST">
+                        @csrf
                         <div class="mb-3">
                             <label class="form-label">Full Name</label>
-                            <input type="text" class="form-control" placeholder="Your name">
+                            <input type="text" name="name" class="form-control" placeholder="Your name" value="{{ old('name', $user->name) }}" required>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Email Address</label>
-                            <input type="email" class="form-control" placeholder="email@example.com">
+                            <input type="email" name="email" class="form-control" placeholder="email@example.com" value="{{ old('email', $user->email) }}" required>
                         </div>
 
-                        <button class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary">
                             Save Changes
                         </button>
 
@@ -61,24 +61,24 @@
                         Change Password
                     </h5>
 
-                    <form>
-
+                    <form action="{{ route('settings.password') }}" method="POST">
+                        @csrf
                         <div class="mb-3">
                             <label class="form-label">Current Password</label>
-                            <input type="password" class="form-control">
+                            <input type="password" name="current_password" class="form-control" required>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">New Password</label>
-                            <input type="password" class="form-control">
+                            <input type="password" name="password" class="form-control" required>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Confirm Password</label>
-                            <input type="password" class="form-control">
+                            <input type="password" name="password_confirmation" class="form-control" required>
                         </div>
 
-                        <button class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary">
                             Update Password
                         </button>
 
@@ -104,14 +104,40 @@
                         Deleting your account will permanently remove all your portfolios.
                     </p>
 
-                    <button class="btn btn-danger">
-                        Delete Account
-                    </button>
+                    <form action="{{ route('settings.delete') }}" method="POST" id="deleteAccountForm">
+                        @csrf
+                        <button type="button" class="btn btn-danger" onclick="confirmDeleteAccount()">
+                            Delete Account
+                        </button>
+                    </form>
 
                 </div>
             </div>
 
         </div>
+
+    </div>
+
+</div>
+
+<script>
+function confirmDeleteAccount() {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "This action cannot be undone. All your portfolios will be permanently deleted!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById('deleteAccountForm').submit();
+        }
+    });
+}
+</script>
 
     </div>
 

@@ -7,11 +7,12 @@
     <title>@yield('title', config('app.name'))</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="{{ asset('css/global.css') }}">
     <link rel="stylesheet" href="{{ asset('css/components.css') }}">
     <link rel="stylesheet" href="{{ asset('css/portfolio/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/portfolio/wizard.css') }}">
-    @if (request()->is('portfolio/create'))
+    @if (Route::is('portfolio.create') || Route::is('portfolio.edit'))
         <link rel="stylesheet" href="{{ asset('css/portfolio/create.css') }}">
     @endif
 
@@ -70,93 +71,93 @@
         <ul class="sidebar-nav">
 
             {{-- USER MENU --}}
-            @if(auth()->user()->role === 'user')
-            <li><span class="sidebar-label">Menu Utama</span></li>
+            @if (auth()->user()->role === 'user')
+                <li><span class="sidebar-label">Menu Utama</span></li>
 
-            <li class="sidebar-nav-item">
-                <a href="{{ route('dashboard') }}"
-                    class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="fas fa-tachometer-alt"></i>
-                    Dashboard
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="{{ route('dashboard') }}"
+                        class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="{{ route('portfolio.index') }}"
-                    class="sidebar-nav-link {{ request()->routeIs('portfolio.index') ? 'active' : '' }}">
-                    <i class="fas fa-briefcase"></i>
-                    My Portfolio
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="{{ route('portfolio.index') }}"
+                        class="sidebar-nav-link {{ request()->routeIs('portfolio.index') ? 'active' : '' }}">
+                        <i class="fas fa-briefcase"></i>
+                        My Portfolio
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="{{ route('portfolio.create') }}"
-                    class="sidebar-nav-link {{ request()->routeIs('portfolio.create') ? 'active' : '' }}">
-                    <i class="fas fa-plus-circle"></i>
-                    Buat Portfolio
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="{{ route('portfolio.create') }}"
+                        class="sidebar-nav-link {{ request()->routeIs('portfolio.create') ? 'active' : '' }}">
+                        <i class="fas fa-plus-circle"></i>
+                        Buat Portfolio
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="{{ route('portfolio.templates') }}"
-                    class="sidebar-nav-link {{ request()->routeIs('portfolio.templates') ? 'active' : '' }}">
-                    <i class="fas fa-palette"></i>
-                    Templates
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="{{ route('portfolio.templates') }}"
+                        class="sidebar-nav-link {{ request()->routeIs('portfolio.templates') ? 'active' : '' }}">
+                        <i class="fas fa-palette"></i>
+                        Templates
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="{{ route('profile') }}"
-                    class="sidebar-nav-link {{ request()->routeIs('profile') ? 'active' : '' }}">
-                    <i class="fas fa-user"></i>
-                    Profil
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="{{ route('profile') }}"
+                        class="sidebar-nav-link {{ request()->routeIs('profile') ? 'active' : '' }}">
+                        <i class="fas fa-user"></i>
+                        Profil
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="{{ route('settings') }}"
-                    class="sidebar-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}">
-                    <i class="fas fa-cog"></i>
-                    Pengaturan
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="{{ route('settings') }}"
+                        class="sidebar-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}">
+                        <i class="fas fa-cog"></i>
+                        Pengaturan
+                    </a>
+                </li>
             @endif
 
 
             {{-- ADMIN MENU --}}
-            @if(auth()->user()->role === 'admin')
-            <li><span class="sidebar-label">Admin</span></li>
+            @if (auth()->user()->role === 'admin')
+                <li><span class="sidebar-label">Admin</span></li>
 
-            <li class="sidebar-nav-item">
-                <a href="/admin"
-                    class="sidebar-nav-link {{ request()->is('admin') && !request()->is('admin/*') ? 'active' : '' }}">
-                    <i class="fas fa-shield-alt"></i>
-                    Admin Panel
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="/admin"
+                        class="sidebar-nav-link {{ request()->is('admin') && !request()->is('admin/*') ? 'active' : '' }}">
+                        <i class="fas fa-shield-alt"></i>
+                        Admin Panel
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="/admin/templates"
-                    class="sidebar-nav-link {{ request()->is('admin/templates') ? 'active' : '' }}">
-                    <i class="fas fa-layer-group"></i>
-                    Kelola Template
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="/admin/templates"
+                        class="sidebar-nav-link {{ request()->is('admin/templates') ? 'active' : '' }}">
+                        <i class="fas fa-layer-group"></i>
+                        Kelola Template
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="/admin/users" class="sidebar-nav-link {{ request()->is('admin/users') ? 'active' : '' }}">
-                    <i class="fas fa-users"></i>
-                    Kelola Users
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="/admin/users" class="sidebar-nav-link {{ request()->is('admin/users') ? 'active' : '' }}">
+                        <i class="fas fa-users"></i>
+                        Kelola Users
+                    </a>
+                </li>
 
-            <li class="sidebar-nav-item">
-                <a href="/admin/portfolios"
-                    class="sidebar-nav-link {{ request()->is('admin/portfolios') ? 'active' : '' }}">
-                    <i class="fas fa-folder-open"></i>
-                    Kelola Portfolio
-                </a>
-            </li>
+                <li class="sidebar-nav-item">
+                    <a href="/admin/portfolios"
+                        class="sidebar-nav-link {{ request()->is('admin/portfolios') ? 'active' : '' }}">
+                        <i class="fas fa-folder-open"></i>
+                        Kelola Portfolio
+                    </a>
+                </li>
             @endif
             {{-- DIVIDER --}}
             <li>
@@ -196,61 +197,54 @@
 
         <!-- Page Content -->
         <main>
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
 
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
 
             @yield('content')
         </main>
     </div>
 
-    <!-- Toast Container -->
-    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999;">
-        <div id="appToast" class="toast border-0 shadow-sm" role="alert">
-            <div class="d-flex">
-                <div class="toast-body fw-medium" id="toastMessage"></div>
-                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        </div>
-    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
     <script>
         function showToast(message, type = 'success') {
-            const toastEl = document.getElementById('appToast');
-            const toastBody = document.getElementById('toastMessage');
-
-            toastBody.textContent = message;
-
-            // reset class
-            toastEl.className = 'toast border-0 shadow-sm';
-
-            // warna sesuai type
-            if (type === 'success') {
-                toastEl.classList.add('bg-success', 'text-white');
-            } else if (type === 'error') {
-                toastEl.classList.add('bg-danger', 'text-white');
-            } else if (type === 'warning') {
-                toastEl.classList.add('bg-warning');
-            } else {
-                toastEl.classList.add('bg-primary', 'text-white');
-            }
-
-            const toast = new bootstrap.Toast(toastEl, {
-                delay: 2000
+            Swal.fire({
+                icon: type,
+                title: message,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
             });
-
-            toast.show();
         }
+
+        // Global SweetAlert for Session Messages
+        document.addEventListener('DOMContentLoaded', function() {
+            @if (session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil',
+                    text: "{{ session('success') }}",
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            @endif
+
+            @if (session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: "{{ session('error') }}",
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            @endif
+        });
     </script>
     <script>
         // Sidebar toggle for mobile
@@ -290,4 +284,5 @@
     </script>
     @stack('scripts')
 </body>
+
 </html>

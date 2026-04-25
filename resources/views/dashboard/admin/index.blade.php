@@ -29,7 +29,7 @@
                     <i class="fas fa-users"></i>
                 </div>
                 <div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value">{{ number_format($stats['total_users']) }}</div>
                     <div class="stat-label">Total Users</div>
                 </div>
             </div>
@@ -40,7 +40,7 @@
                     <i class="fas fa-briefcase"></i>
                 </div>
                 <div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value">{{ number_format($stats['total_portfolios']) }}</div>
                     <div class="stat-label">Total Portfolio</div>
                 </div>
             </div>
@@ -51,7 +51,7 @@
                     <i class="fas fa-palette"></i>
                 </div>
                 <div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value">{{ number_format($stats['total_templates']) }}</div>
                     <div class="stat-label">Total Template</div>
                 </div>
             </div>
@@ -62,7 +62,7 @@
                     <i class="fas fa-download"></i>
                 </div>
                 <div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value">{{ number_format($stats['total_downloads']) }}</div>
                     <div class="stat-label">Total Download</div>
                 </div>
             </div>

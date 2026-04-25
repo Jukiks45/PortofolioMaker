@@ -114,12 +114,12 @@
                                             <i class="fas fa-edit"></i>
                                             <span class="btn-label">Edit</span>
                                         </a>
-                                        <a href="#" class="btn-action btn-delete" data-bs-toggle="modal"
-                                            data-bs-target="#deleteUserModal" data-user-id="{{ $user->id }}"
+                                         <button class="btn-action btn-delete" 
+                                            data-user-id="{{ $user->id }}"
                                             data-user-name="{{ $user->name }}">
                                             <i class="fas fa-trash"></i>
                                             <span class="btn-label">Hapus</span>
-                                        </a>
+                                         </button>
                                     </div>
                                 </td>
                             </tr>
@@ -257,32 +257,7 @@
         </div>
     </div>
 
-    {{-- Delete User Modal --}}
-    <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body text-center px-4 pb-2">
-                    <div
-                        style="width:56px;height:56px;background:#fef2f2;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-                        <i class="fas fa-trash" style="color:#ef4444;font-size:1.25rem;"></i>
-                    </div>
-                    <h5 class="fw-bold mb-1" style="color:#0b0f3b;">Hapus Pengguna?</h5>
-                    <p class="text-muted mb-0" style="font-size:.875rem;">
-                        Aksi ini tidak dapat dibatalkan. Semua data pengguna akan dihapus permanen.
-                    </p>
-                </div>
-                <div class="modal-footer border-0 gap-2 pt-2">
-                    <button class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Batal</button>
-                    <button class="btn btn-danger flex-fill">
-                        <i class="fas fa-trash me-1"></i> Ya, Hapus
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+
 
 
     @push('scripts')
@@ -388,9 +363,14 @@
                                 },
                                 body: JSON.stringify(data)
                             })
-                            .then(res => res.json())
                             .then(res => {
-                                showToast('User berhasil diupdate');
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Berhasil',
+                                    text: 'User berhasil diupdate',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
 
                                 // 🔥 ambil row
                                 const row = document.querySelector(`[data-user-id="${id}"]`);
@@ -414,64 +394,57 @@
                             })
                             .catch(error => {
                                 console.error('Error updating user:', error);
-                                showToast('Gagal update user', 'error');
+                                Swal.fire('Error', 'Gagal update user', 'error');
                             });
                     });
                 }
 
-                // Handle Delete User Modal
-                if (deleteUserModal) {
-                    deleteUserModal.addEventListener('show.bs.modal', function(event) {
-                        const button = event.relatedTarget;
-                        const userId = button.getAttribute('data-user-id');
-                        const userName = button.getAttribute('data-user-name');
+                // Handle Delete User with SweetAlert
+                document.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.dataset.userId;
+                        const name = this.dataset.userName;
 
-                        // Update modal content
-                        const modalBody = deleteUserModal.querySelector('.modal-body');
-                        const modalFooter = deleteUserModal.querySelector('.modal-footer');
+                        Swal.fire({
+                            title: 'Hapus Pengguna?',
+                            text: `Pengguna "${name}" akan dihapus permanen!`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#ef4444',
+                            cancelButtonColor: '#6c757d',
+                            confirmButtonText: 'Ya, Hapus!',
+                            cancelButtonText: 'Batal',
+                            reverseButtons: true
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                fetch(`/admin/users/${id}`, {
+                                    method: 'DELETE',
+                                    headers: {
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                    }
+                                })
+                                .then(res => res.json())
+                                .then(res => {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Berhasil',
+                                        text: 'User berhasil dihapus',
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    });
 
-                        // Update delete button with user ID
-                        const deleteButton = modalFooter.querySelector('.btn-danger');
-                        deleteButton.setAttribute('data-user-id', userId);
-                        deleteButton.setAttribute('data-user-name', userName);
+                                    // 🔥 hapus row dari tabel
+                                    const row = document.querySelector(`[data-user-id="${id}"]`);
+                                    if (row) row.remove();
+                                })
+                                .catch(error => {
+                                    console.error('Error deleting user:', error);
+                                    Swal.fire('Error', 'Gagal hapus user', 'error');
+                                });
+                            }
+                        });
                     });
-                }
-
-                // Handle Delete User Button Click
-                let deleteBtn = null;
-
-                if (deleteUserModal) {
-                    deleteBtn = deleteUserModal.querySelector('.btn-danger');
-                }
-
-                if (deleteBtn) {
-                    deleteBtn.addEventListener('click', function() {
-                        const id = this.getAttribute('data-user-id');
-
-                        fetch(`/admin/users/${id}`, {
-                                method: 'DELETE',
-                                headers: {
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                                }
-                            })
-                            .then(res => res.json())
-                            .then(res => {
-                                showToast('User berhasil dihapus');
-
-                                // 🔥 hapus row dari tabel
-                                const row = document.querySelector(`[data-user-id="${id}"]`);
-                                if (row) row.remove();
-
-                                // 🔥 tutup modal
-                                const modal = bootstrap.Modal.getInstance(deleteUserModal);
-                                modal.hide();
-                            })
-                            .catch(error => {
-                                console.error('Error deleting user:', error);
-                                showToast('Gagal hapus user', 'error');
-                            });
-                    });
-                }
+                });
             });
         </script>
     @endpush

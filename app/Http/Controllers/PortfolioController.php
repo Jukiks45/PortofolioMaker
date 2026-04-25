@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Template;
@@ -20,11 +21,17 @@ class PortfolioController extends Controller
         Config::$is3ds = true;
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $selectedTemplateId = $request->query('template_id');
+        
+        if ($selectedTemplateId) {
+            session(['selected_template_id' => $selectedTemplateId]);
+        }
+
         // Cek apakah user login atau guest untuk menentukan view
         $view = Auth::check() ? 'dashboard.portfolio.create' : 'portfolio.create';
-        return view($view);
+        return view($view, compact('selectedTemplateId'));
     }
 
     public function store(Request $request)
@@ -35,20 +42,35 @@ class PortfolioController extends Controller
         // handle upload foto
         if ($request->hasFile('profile_photo')) {
             $path = $request->file('profile_photo')->store('profiles', 'public');
-            $data['profile_photo'] = $path;
+            $data['profile_photo'] = $path; // profiles/abc.jpg
+        } elseif ($request->input('use_avatar') && Auth::user()?->avatar) {
+            $data['profile_photo'] = Auth::user()->avatar; // uploads/avatars/abc.jpg
         }
 
         $user = Auth::user();
 
-        // simpan ke database
+
         $portfolio = \App\Models\Portfolio::create([
             'user_id' => $user?->id, // null jika guest
             'title' => $request->name ?? 'Portfolio',
             'data' => $data
         ]);
 
+        // Generate unique slug
+        $name = $request->input('name') ?? 'portfolio';
+        $portfolio->slug = Str::slug($name) . '-' . $portfolio->id;
+        $portfolio->save();
+
         // USER FLOW
         if ($user) {
+            $templateId = $request->template_id ?: session('selected_template_id');
+            
+            if ($templateId) {
+                $portfolio->update(['template_id' => $templateId]);
+                session()->forget('selected_template_id');
+                return redirect()->route('portfolio.preview', $portfolio->id)
+                    ->with('success', 'Portfolio berhasil dibuat!');
+            }
             return redirect()->route('portfolio.template', $portfolio->id)
                 ->with('success', 'Portfolio berhasil dibuat!');
         }
@@ -164,7 +186,63 @@ class PortfolioController extends Controller
     public function edit($id)
     {
         $portfolio = \App\Models\Portfolio::findOrFail($id);
-        return view('dashboard.portfolio.edit', compact('portfolio'));
+
+        $view = Auth::check()
+            ? 'dashboard.portfolio.create'
+            : 'portfolio.create';
+
+        return view($view, compact('portfolio'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $portfolio = \App\Models\Portfolio::findOrFail($id);
+
+        $data = $request->except('_token', '_method');
+
+        // handle upload foto jika ada file baru
+        if ($request->hasFile('profile_photo')) {
+            $path = $request->file('profile_photo')->store('profiles', 'public');
+            $data['profile_photo'] = $path;
+        } else {
+            // tetap gunakan foto lama jika tidak diupload
+            $data['profile_photo'] = $portfolio->data['profile_photo'] ?? null;
+        }
+
+        $portfolio->data = $data;
+        $portfolio->save();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Portfolio berhasil diperbarui!',
+                'portfolio' => $portfolio
+            ]);
+        }
+
+        if (Auth::check()) {
+            return redirect()->route('portfolio.preview', $portfolio->id)
+                ->with('success', 'Portfolio berhasil diperbarui!');
+        } else {
+            return redirect()->route('guest.portfolio.preview', $portfolio->id)
+                ->with('success', 'Portfolio berhasil diperbarui!');
+        }
+    }
+
+    public function destroy($id)
+    {
+        $portfolio = \App\Models\Portfolio::findOrFail($id);
+
+        // security: hanya owner yang bisa hapus
+        if ($portfolio->user_id !== Auth::id()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $portfolio->delete();
+
+        return response()->json([
+            'success' => true
+        ]);
     }
 
     public function getSnapToken($id)
@@ -241,4 +319,32 @@ class PortfolioController extends Controller
         return response()->json(['message' => 'Callback processed successfully']);
     }
 
+    public function website($slug, TemplateService $templateService)
+    {
+        $portfolio = \App\Models\Portfolio::where('slug', $slug)->firstOrFail();
+
+        $data = $templateService->transform($portfolio->data);
+
+        return view('templates.website', $data);
+    }
+
+    public function previewPartial($id)
+    {
+        $portfolio = Auth::user()
+            ? Auth::user()->portfolios()->findOrFail($id)
+            : \App\Models\Portfolio::findOrFail($id);
+
+        $data = app(\App\Services\TemplateService::class)->transform($portfolio->data);
+
+        return view('portfolio.partials.preview', compact('portfolio', 'data'));
+    }
+
+    public function editPartial($id)
+    {
+        $portfolio = Auth::user()
+            ? Auth::user()->portfolios()->findOrFail($id)
+            : \App\Models\Portfolio::findOrFail($id);
+
+        return view('portfolio.partials.edit_form', compact('portfolio'));
+    }
 }

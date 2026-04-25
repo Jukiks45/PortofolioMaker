@@ -26,6 +26,8 @@ Route::post('/portfolio', [PortfolioController::class, 'store'])->name('portfoli
 Route::get('/portfolio-template/{id}', [PortfolioController::class, 'showTemplate'])->name('guest.portfolio.template'); // RECOVERED
 Route::get('/portfolio-preview/{id}', [PortfolioController::class, 'preview'])->name('guest.portfolio.preview');
 Route::get('/portfolio-download/{id}', [PortfolioController::class, 'download'])->name('guest.portfolio.download'); // RECOVERED
+Route::get('/{id}/edit', [PortfolioController::class, 'edit'])->name('portfolio.edit'); // RECOVERED
+Route::put('/{id}', [PortfolioController::class, 'update'])->name('portfolio.update');
 
 /* --- Protected Routes (Auth Required) --- */
 Route::middleware('auth')->group(function () {
@@ -33,7 +35,10 @@ Route::middleware('auth')->group(function () {
     // Dashboard Core
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile', [DashboardController::class, 'profile'])->name('profile');
+    Route::post('/profile', [DashboardController::class, 'updateProfile'])->name('profile.update');
     Route::get('/settings', [DashboardController::class, 'settings'])->name('settings');
+    Route::post('/settings/password', [DashboardController::class, 'updatePassword'])->name('settings.password');
+    Route::post('/settings/delete', [DashboardController::class, 'deleteAccount'])->name('settings.delete');
     Route::get('/portfolio-templates', [DashboardController::class, 'templatesIndex'])->name('portfolio.templates'); // RECOVERED
 
     // Portfolio Management
@@ -41,9 +46,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [DashboardController::class, 'portfolioIndex'])->name('portfolio.index');
         Route::get('/create', [PortfolioController::class, 'create'])->name('portfolio.create');
         Route::get('/{id}/edit', [PortfolioController::class, 'edit'])->name('portfolio.edit'); // RECOVERED
+        Route::put('/{id}', [PortfolioController::class, 'update'])->name('portfolio.update');
+        Route::delete('/{id}', [PortfolioController::class, 'destroy'])->name('portfolio.destroy');
         Route::get('/{id}/template', [PortfolioController::class, 'showTemplate'])->name('portfolio.template');
         Route::get('/{id}/preview', [PortfolioController::class, 'preview'])->name('portfolio.preview');
         Route::get('/{id}/download', [PortfolioController::class, 'download'])->name('portfolio.download.page');
+        Route::get('/{id}/edit-partial', [PortfolioController::class, 'editPartial'])->name('portfolio.edit.partial');
     });
 });
 
@@ -65,6 +73,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
 // Test Route
 Route::get('/test-template/{id}', [TemplateController::class, 'previewTemplate']);
+
+// Public Portfolio Website dengan Slug
+Route::get('/portfolio/{slug}', [PortfolioController::class, 'website'])
+    ->name('portfolio.website');
 
 // Render endpoint
 Route::get('/portfolio/{id}/render', [PortfolioController::class, 'render'])

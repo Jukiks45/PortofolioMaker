@@ -10,7 +10,24 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        return view('dashboard.index');
+        $userId = Auth::id();
+
+        $totalPortfolio = Portfolio::where('user_id', $userId)->count();
+        $totalDownload = Portfolio::where('user_id', $userId)->where('is_paid', true)->count();
+        $totalPreview = $totalPortfolio; // Anggap preview sama dengan jumlah portfolio dulu
+
+        $portfolios = Portfolio::with('template')
+            ->where('user_id', $userId)
+            ->latest()
+            ->limit(5)
+            ->get();
+
+        return view('dashboard.index', compact(
+            'totalPortfolio',
+            'totalDownload',
+            'totalPreview',
+            'portfolios'
+        ));
     }
 
     public function portfolioIndex()
@@ -23,31 +40,100 @@ class DashboardController extends Controller
         return view('dashboard.portfolio.index', compact('portfolios'));
     }
 
+    public function templatesIndex()
+    {
+        $templates = \App\Models\Template::where('status', 1)->latest()->get();
+        return view('dashboard.templates.index', compact('templates'));
+    }
+
     public function profile()
     {
-        return view('dashboard.profile.index');
+        $user = Auth::user();
+        return view('dashboard.profile.index', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:20',
+            'job_title' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'website' => 'nullable|url|max:255',
+            'bio' => 'nullable|string',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        $data = $request->except('avatar');
+
+        if ($request->hasFile('avatar')) {
+            $file = $request->file('avatar');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('uploads/avatars'), $filename);
+            $data['avatar'] = 'uploads/avatars/' . $filename;
+        }
+
+        $user->update($data);
+
+        return redirect()->back()->with('success', 'Profile updated successfully');
     }
 
     public function settings()
     {
-        return view('dashboard.settings.index');
+        $user = Auth::user();
+        return view('dashboard.settings.index', compact('user'));
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required|current_password',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $user = Auth::user();
+        $user->update([
+            'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+        ]);
+
+        return redirect()->back()->with('success', 'Password updated successfully');
+    }
+
+    public function deleteAccount(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Logout first
+        Auth::logout();
+        
+        // Delete user
+        $user->delete();
+
+        return redirect('/')->with('success', 'Your account has been deleted.');
     }
 
     public function adminIndex()
     {
-        return view('dashboard.admin.index');
+        $stats = [
+            'total_users' => \App\Models\User::count(),
+            'total_portfolios' => \App\Models\Portfolio::count(),
+            'total_templates' => \App\Models\Template::count(),
+            'total_downloads' => \App\Models\Portfolio::where('is_paid', true)->count(), // Anggap saja yang berbayar itu yang diunduh
+        ];
+
+        return view('dashboard.admin.index', compact('stats'));
     }
 
     public function adminTemplates()
     {
-        $templates = \App\Models\Template::latest()->get();
+        $templates = \App\Models\Template::latest()->paginate(6);
         return view('dashboard.admin.templates', compact('templates'));
     }
 
-    public function templatesIndex()
-    {
-        return view('dashboard.templates.index');
-    }
+
 
     public function adminUsers()
     {

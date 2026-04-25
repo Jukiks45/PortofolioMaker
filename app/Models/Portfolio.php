@@ -12,24 +12,22 @@ class Portfolio extends Model
         'title',
         'data',
         'template_id',
-        'is_paid'
+        'is_paid',
+        'slug'
     ];
 
     protected $casts = [
         'data' => 'array',
-        'is_paid' => 'boolean',
+        'is_paid' => 'boolean'
     ];
 
-
-    // relasi ke user
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // relasi ke template
     public function template()
     {
-        return $this->belongsTo(\App\Models\Template::class);
+        return $this->belongsTo(Template::class);
     }
 }

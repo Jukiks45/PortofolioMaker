@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PortofolioMaker - Activity Diagram (3 Users)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6366f1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .mermaid svg {
+            @apply max-w-full h-auto mx-auto;
+        }
+        .node rect, .node circle, .node ellipse, .node polygon, .node path {
+            fill: #1e293b !important;
+            stroke: #6366f1 !important;
+            stroke-width: 2px !important;
+        }
+        .node text {
+            fill: #f8fafc !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+        .edgePath path {
+            stroke: #94a3b8 !important;
+            stroke-width: 1.5px !important;
+        }
+        .cluster rect {
+            fill: rgba(99, 102, 241, 0.05) !important;
+            stroke: rgba(99, 102, 241, 0.2) !important;
+            stroke-width: 1px !important;
+        }
+        .cluster-label text {
+            fill: #818cf8 !important;
+            font-weight: 700 !important;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-50 font-sans min-h-screen flex flex-col items-center p-4 md:p-8 relative overflow-x-hidden">
+    <!-- Gradient Backgrounds -->
+    <div class="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-indigo-500/10 rounded-full blur-[120px]"></div>
+        <div class="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-purple-500/10 rounded-full blur-[120px]"></div>
+    </div>
+
+    <header class="text-center mb-12 animate-[fadeInDown_0.8s_ease-out]">
+        <span class="inline-block px-3 py-1 text-xs font-semibold tracking-wider text-indigo-400 bg-indigo-400/10 rounded-full mb-4">
+            MULTI-ROLE SYSTEM WORKFLOW
+        </span>
+        <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">
+            Activity Diagram
+        </h1>
+        <p class="text-slate-400 text-lg">Detailed flow for Guest, Member, and Admin</p>
+    </header>
+
+    <main class="w-full max-w-7xl bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-[2rem] p-6 md:p-10 shadow-2xl animate-[fadeInUp_0.8s_ease-out]">
+        <div class="mermaid overflow-x-auto pb-4">
+            flowchart TD
+                subgraph GUEST [Guest / Tamu]
+                    G1([Start Guest]) --> G2[Landing Page]
+                    G2 --> G3[Create Portfolio Without Login]
+                    G3 --> G4[Select Template]
+                    G4 --> G5[Fill Content Form]
+                    G5 --> G6[Preview Portfolio]
+                    G6 --> G7[Download / Print Portfolio]
+                    G7 --> G8([End Guest])
+                end
+
+                subgraph MEMBER [Member / Terdaftar]
+                    M1([Start Member]) --> M2[Login / Register]
+                    M2 --> M3[Member Dashboard]
+                    M3 --> M4[Create & Save Portfolio]
+                    M4 --> M5[Select Template]
+                    M5 --> M6[Input JSON Content]
+                    M6 --> M7[Preview & Edit]
+                    M7 --> M8[Save to Account]
+                    M8 --> M9[Portfolio Live with Slug]
+                    M9 --> M10[Manage Portfolios - Edit/Delete]
+                    M10 --> M11([End Member])
+                end
+
+                subgraph ADMIN [Administrator]
+                    A1([Start Admin]) --> A2[Admin Login]
+                    A2 --> A3[Admin Dashboard]
+                    A3 --> A4[Manage Templates]
+                    A4 --> A5[Add/Edit/Delete Template Designs]
+                    A3 --> A6[Manage Users]
+                    A6 --> A7[Activate/Deactivate Members]
+                    A3 --> A8[Monitor All Portfolios]
+                    A8 --> A9([End Admin])
+                end
+
+                %% Data flow
+                G5 -.-> DB[(Database)]
+                M8 -.-> DB
+                A5 -.-> DB
+                DB -.-> G4
+                DB -.-> M5
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 pt-10 border-t border-white/5">
+            <!-- Guest Info -->
+            <div class="bg-white/5 p-6 rounded-2xl border border-white/5 hover:border-indigo-500/30 transition-all">
+                <h3 class="text-indigo-400 font-semibold flex items-center gap-2 mb-4 text-lg">
+                    <span class="bg-indigo-500/20 p-2 rounded-lg">👤</span>
+                    Guest Role
+                </h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-3">
+                    Pengguna tanpa akun yang ingin mencoba fitur pembuatan portofolio secara instan.
+                </p>
+                <ul class="text-xs text-slate-500 space-y-2">
+                    <li>• Akses ke template publik</li>
+                    <li>• Fitur preview & download</li>
+                    <li>• Data tidak disimpan permanen</li>
+                </ul>
+            </div>
+
+            <!-- Member Info -->
+            <div class="bg-white/5 p-6 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all">
+                <h3 class="text-purple-400 font-semibold flex items-center gap-2 mb-4 text-lg">
+                    <span class="bg-purple-500/20 p-2 rounded-lg">⭐</span>
+                    Member Role
+                </h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-3">
+                    Pengguna terdaftar dengan akses penuh untuk menyimpan dan mengelola banyak portofolio.
+                </p>
+                <ul class="text-xs text-slate-500 space-y-2">
+                    <li>• Dashboard pribadi</li>
+                    <li>• Simpan data ke database</li>
+                    <li>• URL Publik (Slug) kustom</li>
+                    <li>• Manajemen portofolio (Edit/Hapus)</li>
+                </ul>
+            </div>
+
+            <!-- Admin Info -->
+            <div class="bg-white/5 p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-all">
+                <h3 class="text-emerald-400 font-semibold flex items-center gap-2 mb-4 text-lg">
+                    <span class="bg-emerald-500/20 p-2 rounded-lg">🛠️</span>
+                    Admin Role
+                </h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-3">
+                    Pengelola sistem yang bertanggung jawab atas konten dan pengguna.
+                </p>
+                <ul class="text-xs text-slate-500 space-y-2">
+                    <li>• Pengelolaan Template</li>
+                    <li>• Pengelolaan Data User</li>
+                    <li>• Monitoring Aktivitas Sistem</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto py-8 text-slate-500 text-sm">
+        &copy; 2026 PortofolioMaker &bull; 3-Role Activity Diagram
+    </footer>
+
+    <style>
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>

@@ -1,7 +1,25 @@
 (function () {
 
     function showToast(message, type = 'success') {
+        // Jika SweetAlert2 tersedia, gunakan Swal.fire
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: type,
+                title: message,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+            return;
+        }
 
+        // Fallback ke sistem toast lama jika Swal tidak ada
         const colors = {
             success: '#10b981',
             error: '#ef4444',

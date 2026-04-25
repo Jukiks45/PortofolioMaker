@@ -114,11 +114,10 @@
                                             <i class="fas fa-download"></i>
                                             <span class="btn-label">Unduh</span>
                                         </a>
-                                        <a href="#" class="btn-action btn-delete" data-id="{{ $p->id }}"
-                                            data-bs-toggle="modal" data-bs-target="#deletePortfolioModal">
+                                        <button class="btn-action btn-delete" data-id="{{ $p->id }}" data-title="{{ $p->title }}">
                                             <i class="fas fa-trash"></i>
                                             <span class="btn-label">Hapus</span>
-                                        </a>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -228,33 +227,7 @@
         </div>
     </div>
 
-    {{-- Delete Portfolio Modal --}}
-    <div class="modal fade" id="deletePortfolioModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body text-center px-4 pb-2">
-                    <input type="hidden" id="deletePortfolioId">
-                    <div
-                        style="width:56px;height:56px;background:#fef2f2;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-                        <i class="fas fa-trash" style="color:#ef4444;font-size:1.25rem;"></i>
-                    </div>
-                    <h5 class="fw-bold mb-1" style="color:#0b0f3b;">Hapus Portfolio?</h5>
-                    <p class="text-muted mb-0" style="font-size:.875rem;">
-                        Aksi ini tidak dapat dibatalkan. Portfolio akan dihapus secara permanen.
-                    </p>
-                </div>
-                <div class="modal-footer border-0 gap-2 pt-2">
-                    <button class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Batal</button>
-                    <button class="btn btn-danger flex-fill" id="confirmDeleteBtn">
-                        <i class="fas fa-trash me-1"></i> Ya, Hapus
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+
 
     @push('scripts')
         <script>
@@ -288,21 +261,30 @@
                 });
             });
 
-            // Delete Portfolio
-            let deleteId = null;
-
+            // Delete Portfolio with SweetAlert
             document.querySelectorAll('.btn-delete').forEach(btn => {
                 btn.addEventListener('click', function() {
-                    deleteId = this.dataset.id;
+                    const id = this.dataset.id;
+                    const title = this.dataset.title;
+
+                    Swal.fire({
+                        title: 'Hapus Portfolio?',
+                        text: `Portfolio "${title}" akan dihapus permanen!`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#ef4444',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Ya, Hapus!',
+                        cancelButtonText: 'Batal',
+                        reverseButtons: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            const form = document.getElementById('deleteForm');
+                            form.action = `/admin/portfolios/${id}`;
+                            form.submit();
+                        }
+                    });
                 });
-            });
-
-            document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
-                if (!deleteId) return;
-
-                const form = document.getElementById('deleteForm');
-                form.action = `/admin/portfolios/${deleteId}`;
-                form.submit();
             });
         </script>
     @endpush

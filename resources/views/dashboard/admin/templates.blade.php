@@ -80,12 +80,11 @@
                             data-template='@json($template)'>
                             <i class="fas fa-edit"></i> Edit
                         </button>
-                        <a href="#" class="btn-template btn-delete"
-                            data-bs-toggle="modal" data-bs-target="#deleteTemplateModal"
+                        <button class="btn-template btn-delete"
                             data-template-id="{{ $template->id }}"
                             data-template-title="{{ $template->title }}">
                             <i class="fas fa-trash"></i>
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -100,19 +99,7 @@
 
     {{-- PAGINATION --}}
     <div class="pagination-container">
-        <nav>
-            <ul class="pagination mb-0">
-                <li class="page-item disabled">
-                    <a class="page-link"><i class="fas fa-chevron-left me-1"></i> Prev</a>
-                </li>
-                <li class="page-item active"><a class="page-link">1</a></li>
-                <li class="page-item"><a class="page-link">2</a></li>
-                <li class="page-item"><a class="page-link">3</a></li>
-                <li class="page-item">
-                    <a class="page-link">Next <i class="fas fa-chevron-right ms-1"></i></a>
-                </li>
-            </ul>
-        </nav>
+        {{ $templates->links('pagination::bootstrap-5') }}
     </div>
 
 </div>
@@ -261,31 +248,7 @@
     </div>
 </div>
 
-{{-- Delete Template --}}
-<div class="modal fade" id="deleteTemplateModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content">
-            <div class="modal-header border-0 pb-0">
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body text-center px-4 pb-2">
-                <div style="width:56px;height:56px;background:#fef2f2;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-                    <i class="fas fa-trash" style="color:#ef4444;font-size:1.25rem;"></i>
-                </div>
-                <h5 class="fw-bold mb-1" style="color:#0b0f3b;">Hapus Template?</h5>
-                <p class="text-muted mb-0" style="font-size:.875rem;">
-                    Aksi ini tidak dapat dibatalkan. Template akan dihapus permanen.
-                </p>
-            </div>
-            <div class="modal-footer border-0 gap-2 pt-2">
-                <button class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Batal</button>
-                <button id="confirmDeleteTemplate" class="btn btn-danger flex-fill">
-                    <i class="fas fa-trash me-1"></i> Ya, Hapus
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 @endsection
 
@@ -337,7 +300,13 @@
                             return res.json();
                         })
                         .then(res => {
-                            showToast('Template berhasil diupdate');
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil',
+                                text: 'Template berhasil diupdate',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
                         })
                         .then(() => {
                             const row = document.querySelector(`[data-template-id="${id}"]`);
@@ -351,59 +320,62 @@
                         })
                         .catch(error => {
                             console.error('ERROR DETAIL:', error);
-                            showToast('Gagal update template', 'error');
+                            Swal.fire('Error', 'Gagal update template', 'error');
                         });
                 });
             }
         });
 
-        // Handle Delete Template Modal
-        const deleteTemplateModal = document.getElementById('deleteTemplateModal');
-        let selectedTemplateId = null;
+        // Handle Delete Template with SweetAlert
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.dataset.templateId;
+                const title = this.dataset.templateTitle;
 
-        if (deleteTemplateModal) {
-            deleteTemplateModal.addEventListener('show.bs.modal', function(event) {
-                const button = event.relatedTarget;
-                selectedTemplateId = button.getAttribute('data-template-id');
-            });
-        }
+                Swal.fire({
+                    title: 'Hapus Template?',
+                    text: `Template "${title}" akan dihapus permanen!`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        fetch(`/admin/templates/${id}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
+                            }
+                        })
+                        .then(res => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.json();
+                        })
+                        .then(res => {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil',
+                                text: 'Template berhasil dihapus',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
 
-        // Handle Delete Template Confirmation
-        const deleteBtn = document.getElementById('confirmDeleteTemplate');
-
-        if (deleteBtn) {
-            deleteBtn.addEventListener('click', function() {
-                if (!selectedTemplateId) return;
-
-                fetch(`/admin/templates/${selectedTemplateId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json'
+                            // 🔥 hapus dari UI
+                            const row = document.querySelector(`[data-template-id="${id}"]`);
+                            if (row) row.remove();
+                        })
+                        .catch(error => {
+                            console.error('DELETE ERROR:', error);
+                            Swal.fire('Error', 'Gagal hapus template', 'error');
+                        });
                     }
-                })
-                .then(res => {
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return res.json();
-                })
-                .then(res => {
-                    showToast('Template berhasil dihapus');
-
-                    // 🔥 hapus dari UI
-                    const row = document.querySelector(`[data-template-id="${selectedTemplateId}"]`);
-                    if (row) row.remove();
-
-                    // 🔥 tutup modal
-                    bootstrap.Modal.getInstance(deleteTemplateModal).hide();
-
-                    selectedTemplateId = null;
-                })
-                .catch(error => {
-                    console.error('DELETE ERROR:', error);
-                    showToast('Gagal hapus template', 'error');
                 });
             });
-        }
+        });
 
         // Handle Preview Template Modal
         const previewModal = document.getElementById('previewTemplateModal');

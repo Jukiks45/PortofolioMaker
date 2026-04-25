@@ -75,7 +75,7 @@
     </nav>
 
     <main class="max-w-6xl mx-auto px-6 pt-32 md:pt-48">
-        
+
         <section class="flex flex-col items-center text-center mb-32">
             <div class="relative mb-8 group">
                 <div class="absolute inset-0 bg-p_brand blur-3xl opacity-20 rounded-full group-hover:opacity-40 transition"></div>
@@ -148,14 +148,14 @@
                 @if(!empty($skills))
                     @foreach($skills as $skill)
                         <div class="glass px-8 py-5 rounded-2xl card-interaction border-white/5 text-center min-w-[160px]">
-                            
+
                             <p class="text-white font-bold block mb-1">
                                 {{ $skill['name'] }}
                             </p>
 
                             <span class="text-[10px] font-black uppercase tracking-widest
                                 {{ strtolower($skill['level']) == 'ahli' ? 'text-emerald-400' : 'text-p_brand' }}">
-                                
+
                                 {{ $skill['level'] }}
                             </span>
 
@@ -190,7 +190,7 @@
                     <div class="glass p-8 rounded-3xl card-interaction border-l-4 border-l-p_brand">
 
                         <div class="flex flex-col md:flex-row justify-between mb-4">
-                            
+
                             <div>
                                 <h3 class="text-2xl font-bold text-white">
                                     {{ $exp['position'] }}

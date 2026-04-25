@@ -14,7 +14,7 @@
     </div>
     <div class="wizard-step active">
         <div class="wizard-circle">4</div>
-        <p>Download</p>
+        <p>Bagikan</p>
     </div>
 </div>
 
@@ -23,8 +23,8 @@
 
     {{-- HEADER --}}
     <div class="download-header">
-        <h2><i class="fas fa-download me-2"></i>Download Portfolio</h2>
-        <p>Pilih format file yang Anda inginkan untuk mendownload portfolio Anda</p>
+        <h2><i class="fas fa-share-alt me-2"></i>Bagikan Portfolio</h2>
+        <p>Pilih cara bagaimana Anda ingin membagikan portfolio Anda</p>
     </div>
 
     {{-- TEMPLATE INFO BADGE --}}
@@ -77,8 +77,7 @@
             <span class="option-icon"><i class="fas fa-globe"></i></span>
             <div class="option-title">🌐 Website Portfolio</div>
             <div class="option-description">
-                Download portfolio dalam bentuk website HTML yang bisa dibuka di browser
-                atau langsung diupload ke hosting / Github Pages.
+                Portfolio Anda akan ditampilkan sebagai website yang bisa langsung dibuka dan dibagikan.
             </div>
             <span class="option-size"><i class="fas fa-folder me-1"></i>~500 KB</span>
         </div>
@@ -95,11 +94,8 @@
             <i class="fas fa-arrow-left me-1"></i> Kembali
         </a>
         @endauth
-        <a href="{{ route('portfolio.render', $portfolio->id) }}" target="_blank" class="btn btn-primary">
-            <i class="fas fa-download me-1"></i> Download PDF
-        </a>
-        <a href="{{ route('portfolio.download.html', $portfolio->id) }}" class="btn btn-success">
-            🌐 Download Website
+        <a id="downloadBtn" href="{{ route('portfolio.render', $portfolio->id) }}" target="_blank" class="btn btn-primary">
+            <i class="fas fa-file-pdf me-1"></i> Download CV (PDF)
         </a>
     </div>
 
@@ -171,7 +167,7 @@
     }
 
     function sharePortfolio() {
-        const shareUrl = "{{ route('portfolio.render', $portfolio->id) }}";
+        const shareUrl = "{{ route('portfolio.website', $portfolio->slug) }}";
         const portfolioName = document.getElementById('summary-name').textContent || 'Portfolio Saya';
 
         if (navigator.share) {
@@ -209,4 +205,32 @@
 
 
     document.addEventListener('DOMContentLoaded', loadPortfolioData);
+
+    // Dynamic Download Button based on selected option
+    const optionCards = document.querySelectorAll('.option-card');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    optionCards.forEach((card, index) => {
+        card.addEventListener('click', () => {
+
+            // Reset all cards
+            optionCards.forEach(c => c.classList.remove('selected'));
+
+            // Activate clicked card
+            card.classList.add('selected');
+
+            // Update button based on selection
+            if (index === 0) {
+                // PDF Option
+                downloadBtn.href = "{{ route('portfolio.render', $portfolio->id) }}";
+                downloadBtn.innerHTML = '<i class="fas fa-file-pdf me-1"></i> Download CV (PDF)';
+                downloadBtn.className = "btn btn-primary";
+            } else {
+                // Website Option
+                downloadBtn.href = "{{ route('portfolio.website', $portfolio->slug) }}";
+                downloadBtn.innerHTML = '<i class="fas fa-globe me-1"></i> Lihat Website';
+                downloadBtn.className = "btn btn-success";
+            }
+        });
+    });
 </script>
