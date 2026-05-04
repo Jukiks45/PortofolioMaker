@@ -15,6 +15,12 @@
                 <i class="fas fa-clock me-1" style="color:#c4b5fd;"></i>
                 {{ $portfolio->updated_at?->diffForHumans() ?? '-' }}
             </small>
+            <div class="mt-1">
+                <small class="text-muted">link website: </small>
+                <a href="{{ route('portfolio.website', $portfolio->slug) }}" target="_blank" class="small text-primary text-decoration-none" style="font-size:.75rem;">
+                    {{ route('portfolio.website', $portfolio->slug) }}
+                </a>
+            </div>
         </div>
     </div>
 

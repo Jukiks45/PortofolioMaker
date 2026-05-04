@@ -45,7 +45,11 @@
         {{-- Portfolio Header --}}
         <div class="portfolio-header">
             <div class="portfolio-photo">
-                <img id="preview-photo" src="/images/default-avatar.png" alt="Profile Photo">
+                <img id="preview-photo" 
+                    src="{{ (auth()->check() && auth()->user()->avatar) 
+                        ? (str_starts_with(auth()->user()->avatar, 'uploads/') ? asset(auth()->user()->avatar) : asset('storage/' . auth()->user()->avatar)) 
+                        : asset('images/default-avatar.png') }}" 
+                    alt="Profile Photo">
             </div>
             <div class="portfolio-info">
                 <h1 id="preview-name">John Doe</h1>
@@ -213,13 +217,19 @@
         // Profile Photo
         if (data.profile_photo) {
             let photoUrl = data.profile_photo;
-            if (photoUrl.startsWith('profiles/')) {
-                photoUrl = storageBase + '/' + photoUrl;
-            } else if (!photoUrl.startsWith('http') && !photoUrl.startsWith('/')) {
-                // Berarti path relatif seperti 'uploads/avatars/...'
-                photoUrl = window.location.origin + '/' + photoUrl;
+            
+            // Jika sudah URL lengkap (dari asset() di PHP), gunakan langsung
+            if (photoUrl.startsWith('http')) {
+                document.getElementById('preview-photo').src = photoUrl;
+            } else {
+                if (photoUrl.startsWith('profiles/')) {
+                    photoUrl = storageBase + '/' + photoUrl;
+                } else if (!photoUrl.startsWith('http') && !photoUrl.startsWith('/')) {
+                    // Berarti path relatif seperti 'uploads/avatars/...'
+                    photoUrl = window.location.origin + '/' + photoUrl;
+                }
+                document.getElementById('preview-photo').src = photoUrl;
             }
-            document.getElementById('preview-photo').src = photoUrl;
         }
 
         // Basic info

@@ -29,22 +29,33 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="card shadow-sm border-0 h-100">
 
-                        <img src="{{ $portfolio->template && $portfolio->template->image_path
-                            ? asset('storage/' . $portfolio->template->image_path)
-                            : 'https://placehold.co/600x400' }}"
-                            class="card-img-top" alt="Portfolio Preview">
+                        <a href="{{ route('portfolio.website', $portfolio->slug) }}" target="_blank">
+                            <img src="{{ $portfolio->template && $portfolio->template->image_path
+                                ? asset('storage/' . $portfolio->template->image_path)
+                                : 'https://placehold.co/600x400' }}"
+                                class="card-img-top" alt="Portfolio Preview">
+                        </a>
 
                         <div class="card-body">
 
                             <h5 class="fw-semibold mb-1">
-                                {{ $portfolio->title ?? '-' }}
+                                <a href="{{ route('portfolio.website', $portfolio->slug) }}" target="_blank" class="text-decoration-none text-dark">
+                                    {{ $portfolio->title ?? '-' }}
+                                </a>
                             </h5>
 
-                            <p class="text-muted small mb-2">
+                            <p class="text-muted small mb-1">
                                 Template: {{ optional($portfolio->template)->title ?? 'No Template' }}
                             </p>
 
-                            <p class="text-muted small">
+                            <p class="small mb-2">
+                                <span class="text-muted">link website:</span> 
+                                <a href="{{ route('portfolio.website', $portfolio->slug) }}" target="_blank" class="text-primary text-decoration-none">
+                                    {{ route('portfolio.website', $portfolio->slug) }}
+                                </a>
+                            </p>
+
+                            <p class="text-muted small mb-3">
                                 Last updated: {{ $portfolio->updated_at?->diffForHumans() ?? '-' }}
                             </p>
 

@@ -72,8 +72,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::delete('/portfolios/{id}', [DashboardController::class, 'deletePortfolio'])->name('admin.portfolios.delete');
 });
 
-// Test Route
-Route::get('/test-template/{id}', [TemplateController::class, 'previewTemplate']);
+// // Test Route
+// Route::get('/test-template/{id}', [TemplateController::class, 'previewTemplate']);
 
 // Public Portfolio Website dengan Slug
 Route::get('/portfolio/{slug}', [PortfolioController::class, 'website'])
@@ -98,18 +98,18 @@ Route::get('/portfolio/{id}/snap-token', [PortfolioController::class, 'getSnapTo
 Route::post('/midtrans/callback', [PortfolioController::class, 'midtransCallback'])
     ->name('midtrans.callback');
 
-// Development payment simulation endpoint
-Route::post('/portfolio/{id}/mark-paid', function ($id) {
-    $portfolio = \App\Models\Portfolio::findOrFail($id);
-
-    // Protection against bypassing - only update if not already paid
-    if ($portfolio->is_paid) {
-        return response()->json(['message' => 'Already paid']);
-    }
-
-    $portfolio->update([
-        'is_paid' => true
-    ]);
-
-    return response()->json(['success' => true]);
-});
+// // Development payment simulation endpoint
+// Route::post('/portfolio/{id}/mark-paid', function ($id) {
+//     $portfolio = \App\Models\Portfolio::findOrFail($id);
+// 
+//     // Protection against bypassing - only update if not already paid
+//     if ($portfolio->is_paid) {
+//         return response()->json(['message' => 'Already paid']);
+//     }
+// 
+//     $portfolio->update([
+//         'is_paid' => true
+//     ]);
+// 
+//     return response()->json(['success' => true]);
+// });

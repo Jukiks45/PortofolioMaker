@@ -12,11 +12,22 @@ class TemplateService
         $data['address'] = $data['location'] ?? '';
 
         // Profile photo - 100% client side, gunakan URL asset
+        // Profile photo
         if (!empty($data['profile_photo'])) {
-            $data['profile_photo'] = asset('storage/' . $data['profile_photo']);
+            $photo = $data['profile_photo'];
+            if (str_starts_with($photo, 'uploads/')) {
+                $data['profile_photo'] = asset($photo);
+            } else {
+                $data['profile_photo'] = asset('storage/' . $photo);
+            }
         } else {
-            // Fallback image
-            $data['profile_photo'] = 'https://via.placeholder.com/150';
+            // Fallback: gunakan foto profil user jika ada, jika tidak placeholder
+            if (auth()->check() && auth()->user()->avatar) {
+                $avatar = auth()->user()->avatar;
+                $data['profile_photo'] = str_starts_with($avatar, 'uploads/') ? asset($avatar) : asset('storage/' . $avatar);
+            } else {
+                $data['profile_photo'] = 'https://via.placeholder.com/150';
+            }
         }
 
         // =========================

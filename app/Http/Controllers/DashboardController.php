@@ -16,17 +16,10 @@ class DashboardController extends Controller
         $totalDownload = Portfolio::where('user_id', $userId)->where('is_paid', true)->count();
         $totalPreview = $totalPortfolio; // Anggap preview sama dengan jumlah portfolio dulu
 
-        $portfolios = Portfolio::with('template')
-            ->where('user_id', $userId)
-            ->latest()
-            ->limit(5)
-            ->get();
-
         return view('dashboard.index', compact(
             'totalPortfolio',
             'totalDownload',
-            'totalPreview',
-            'portfolios'
+            'totalPreview'
         ));
     }
 
