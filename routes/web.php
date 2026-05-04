@@ -5,10 +5,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 
 /* --- Landing Page --- */
 
-Route::view('/', 'pages.home')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 /* --- Authentication --- */
 Route::middleware('guest')->group(function () {
@@ -26,8 +27,8 @@ Route::post('/portfolio', [PortfolioController::class, 'store'])->name('portfoli
 Route::get('/portfolio-template/{id}', [PortfolioController::class, 'showTemplate'])->name('guest.portfolio.template'); // RECOVERED
 Route::get('/portfolio-preview/{id}', [PortfolioController::class, 'preview'])->name('guest.portfolio.preview');
 Route::get('/portfolio-download/{id}', [PortfolioController::class, 'download'])->name('guest.portfolio.download'); // RECOVERED
-Route::get('/{id}/edit', [PortfolioController::class, 'edit'])->name('portfolio.edit'); // RECOVERED
-Route::put('/{id}', [PortfolioController::class, 'update'])->name('portfolio.update');
+Route::get('/{id}/edit', [PortfolioController::class, 'edit'])->name('guest.portfolio.edit'); // RECOVERED
+Route::put('/{id}', [PortfolioController::class, 'update'])->name('guest.portfolio.update');
 
 /* --- Protected Routes (Auth Required) --- */
 Route::middleware('auth')->group(function () {

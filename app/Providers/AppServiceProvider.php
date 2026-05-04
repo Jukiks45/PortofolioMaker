@@ -21,7 +21,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        URL::forceScheme('http');
+         $host = request()->getHost();
+
+    if (
+        str_contains($host, 'ngrok-free.app') ||
+        str_contains($host, 'ngrok.io')
+    ) {
+        URL::forceScheme('https');
+    }
+
         Paginator::useBootstrapFive();
     }
 }

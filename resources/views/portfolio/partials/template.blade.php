@@ -44,11 +44,11 @@
     {{-- ACTIONS --}}
     <div class="actions">
         @auth
-        <a href="{{ route('portfolio.create') }}" class="btn btn-secondary">
+        <a href="{{ route('portfolio.edit', $portfolio->id) }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left me-2"></i>Kembali
         </a>
         @else
-        <a href="{{ route('guest.portfolio.create') }}" class="btn btn-secondary">
+        <a href="{{ route('guest.portfolio.edit', $portfolio->id) }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left me-2"></i>Kembali
         </a>
         @endauth

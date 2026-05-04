@@ -114,12 +114,11 @@
                                             <i class="fas fa-edit"></i>
                                             <span class="btn-label">Edit</span>
                                         </a>
-                                         <button class="btn-action btn-delete" 
-                                            data-user-id="{{ $user->id }}"
+                                        <button class="btn-action btn-delete" data-user-id="{{ $user->id }}"
                                             data-user-name="{{ $user->name }}">
                                             <i class="fas fa-trash"></i>
                                             <span class="btn-label">Hapus</span>
-                                         </button>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -337,7 +336,8 @@
 
                         // Update form fields with user data
                         document.getElementById('editUserId').value = userData.id;
-                        document.getElementById('editUserForm').querySelector('input[name="name"]').value = userData
+                        document.getElementById('editUserForm').querySelector('input[name="name"]').value =
+                            userData
                             .name;
                         document.getElementById('editUserForm').querySelector('input[name="email"]').value =
                             userData.email;
@@ -359,7 +359,8 @@
                                 method: 'PUT',
                                 headers: {
                                     'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                        .content
                                 },
                                 body: JSON.stringify(data)
                             })
@@ -385,7 +386,8 @@
                                         `<i class="fas fa-envelope"></i> ${data.email}`;
 
                                     // update avatar (huruf pertama)
-                                    row.querySelector('.user-avatar').textContent = data.name.charAt(0).toUpperCase();
+                                    row.querySelector('.user-avatar').textContent = data.name.charAt(0)
+                                        .toUpperCase();
                                 }
 
                                 // 🔥 tutup modal
@@ -418,29 +420,31 @@
                         }).then((result) => {
                             if (result.isConfirmed) {
                                 fetch(`/admin/users/${id}`, {
-                                    method: 'DELETE',
-                                    headers: {
-                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                                    }
-                                })
-                                .then(res => res.json())
-                                .then(res => {
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Berhasil',
-                                        text: 'User berhasil dihapus',
-                                        timer: 1500,
-                                        showConfirmButton: false
-                                    });
+                                        method: 'DELETE',
+                                        headers: {
+                                            'X-CSRF-TOKEN': document.querySelector(
+                                                'meta[name="csrf-token"]').content
+                                        }
+                                    })
+                                    .then(res => res.json())
+                                    .then(res => {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Berhasil',
+                                            text: 'User berhasil dihapus',
+                                            timer: 1500,
+                                            showConfirmButton: false
+                                        });
 
-                                    // 🔥 hapus row dari tabel
-                                    const row = document.querySelector(`[data-user-id="${id}"]`);
-                                    if (row) row.remove();
-                                })
-                                .catch(error => {
-                                    console.error('Error deleting user:', error);
-                                    Swal.fire('Error', 'Gagal hapus user', 'error');
-                                });
+                                        // 🔥 hapus row dari tabel
+                                        const row = document.querySelector(
+                                            `[data-user-id="${id}"]`);
+                                        if (row) row.remove();
+                                    })
+                                    .catch(error => {
+                                        console.error('Error deleting user:', error);
+                                        Swal.fire('Error', 'Gagal hapus user', 'error');
+                                    });
                             }
                         });
                     });

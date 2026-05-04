@@ -105,14 +105,13 @@
                                 </td>
                                 <td>
                                     <div class="action-buttons">
-                                        <a href="#" class="btn-action btn-view" data-id="{{ $p->id }}"
-                                            data-bs-toggle="modal" data-bs-target="#viewPortfolioModal">
+                                        <a href="#" class="btn-action btn-view" 
+                                            data-id="{{ $p->id }}"
+                                            data-title="{{ $p->title }}"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#viewPortfolioModal">
                                             <i class="fas fa-eye"></i>
-                                            <span class="btn-label">Lihat</span>
-                                        </a>
-                                        <a href="#" class="btn-action btn-edit">
-                                            <i class="fas fa-download"></i>
-                                            <span class="btn-label">Unduh</span>
+                                            <span class="btn-label">Lihat & Unduh</span>
                                         </a>
                                         <button class="btn-action btn-delete" data-id="{{ $p->id }}" data-title="{{ $p->title }}">
                                             <i class="fas fa-trash"></i>
@@ -151,77 +150,29 @@
 
     {{-- View Portfolio Modal --}}
     <div class="modal fade" id="viewPortfolioModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-briefcase me-2 text-primary"></i>Detail Portfolio
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header border-0 bg-white py-3 px-4">
+                    <h5 class="modal-title d-flex align-items-center" style="font-weight: 700; color: #1e293b;">
+                        <div class="bg-primary text-white rounded-3 p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <span style="font-size: 1.1rem;" id="modalTitleDisplay">Preview Portfolio</span>
+                            <span class="text-muted" style="font-size: 0.75rem; font-weight: 400;">Live Template View</span>
+                        </div>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="user-details-grid">
-                        <div class="detail-card">
-                            <h6>Informasi Portfolio</h6>
-                            <div class="mb-3">
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Judul</div>
-                                <div class="detail-value" id="modalTitle">-</div>
-                            </div>
-                            <div class="mb-3">
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Template</div>
-                                <div class="detail-value" id="modalTemplate">-</div>
-                            </div>
-                            <div class="mb-3">
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Deskripsi</div>
-                                <div class="detail-value" id="modalDescription">-</div>
-                            </div>
-                            <div>
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Dibuat</div>
-                                <div class="detail-value" id="modalDate">-</div>
-                            </div>
-                        </div>
-                        <div class="detail-card">
-                            <h6>Detail Pemilik</h6>
-                            <div class="mb-3">
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Owner ID</div>
-                                <div class="detail-value" id="modalUserId" style="font-family:monospace;">-</div>
-                            </div>
-                            <div class="mb-3">
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Nama Pemilik</div>
-                                <div class="detail-value" id="modalUserName">-</div>
-                            </div>
-                            <div class="mb-3">
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Email Pemilik</div>
-                                <div class="detail-value" id="modalUserEmail">-</div>
-                            </div>
-                            <div>
-                                <div class="text-muted"
-                                    style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;">
-                                    Total Portfolio</div>
-                                <div class="detail-value" id="modalUserTotal">-</div>
-                            </div>
-                        </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                    <a href="#" class="btn btn-primary">
-                        <i class="fas fa-external-link-alt me-1"></i> Lihat Live Portfolio
-                    </a>
+                <div class="modal-body p-0 bg-light" style="height: 80vh; position: relative;">
+                    <div id="iframeLoader" class="position-absolute top-50 start-50 translate-middle text-center">
+                        <div class="spinner-border text-primary mb-2" role="status"></div>
+                        <p class="text-muted small">Memuat pratinjau...</p>
+                    </div>
+                    <iframe id="portfolioPreviewFrame" src="" frameborder="0" 
+                        style="width: 100%; height: 100%; position: relative; z-index: 2; opacity: 0; transition: opacity 0.3s;"></iframe>
                 </div>
             </div>
         </div>
@@ -235,29 +186,25 @@
             document.querySelectorAll('.btn-view').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const id = this.dataset.id;
+                    const title = this.dataset.title;
+                    
+                    // Set basic info
+                    document.getElementById('modalTitleDisplay').innerText = title;
+                    
+                    // Reset iframe & loader
+                    const frame = document.getElementById('portfolioPreviewFrame');
+                    const loader = document.getElementById('iframeLoader');
+                    frame.style.opacity = '0';
+                    loader.style.display = 'block';
+                    
+                    // Set URLs
+                    frame.src = `/portfolio/${id}/render`;
 
-                    fetch(`/admin/portfolios/${id}`)
-                        .then(res => res.json())
-                        .then(data => {
-
-                            // Portfolio
-                            document.getElementById('modalTitle').innerText = data.title;
-                            document.getElementById('modalTemplate').innerText = data.template;
-                            document.getElementById('modalDescription').innerText = data.about;
-                            document.getElementById('modalDate').innerText = data.created_at;
-
-                            // User
-                            document.getElementById('modalUserId').innerText = "#" + data.user.id;
-                            document.getElementById('modalUserName').innerText = data.user.name;
-                            document.getElementById('modalUserEmail').innerText = data.user.email;
-                            document.getElementById('modalUserTotal').innerText = data.user
-                            .total_portfolios;
-
-                        })
-                        .catch(err => {
-                            console.error(err);
-                            alert('Gagal mengambil data');
-                        });
+                    // Handle iframe load
+                    frame.onload = function() {
+                        frame.style.opacity = '1';
+                        loader.style.display = 'none';
+                    };
                 });
             });
 

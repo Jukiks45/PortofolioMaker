@@ -34,6 +34,7 @@ class DashboardController extends Controller
     {
         $portfolios = Portfolio::with('template')
             ->where('user_id', Auth::id())
+            ->where('is_paid', true)
             ->latest()
             ->get();
 
@@ -55,30 +56,23 @@ class DashboardController extends Controller
     public function updateProfile(Request $request)
     {
         $user = Auth::user();
-
+        
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
-            'job_title' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'website' => 'nullable|url|max:255',
-            'bio' => 'nullable|string',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah digunakan oleh pengguna lain.',
         ]);
 
-        $data = $request->except('avatar');
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+        ]);
 
-        if ($request->hasFile('avatar')) {
-            $file = $request->file('avatar');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/avatars'), $filename);
-            $data['avatar'] = 'uploads/avatars/' . $filename;
-        }
-
-        $user->update($data);
-
-        return redirect()->back()->with('success', 'Profile updated successfully');
+        return redirect()->back()->with('success', 'Profil berhasil diperbarui!');
     }
 
     public function settings()
@@ -92,6 +86,12 @@ class DashboardController extends Controller
         $request->validate([
             'current_password' => 'required|current_password',
             'password' => 'required|string|min:8|confirmed',
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'current_password.current_password' => 'Kata sandi saat ini salah.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
         $user = Auth::user();
@@ -99,7 +99,7 @@ class DashboardController extends Controller
             'password' => \Illuminate\Support\Facades\Hash::make($request->password),
         ]);
 
-        return redirect()->back()->with('success', 'Password updated successfully');
+        return redirect()->back()->with('success', 'Kata sandi berhasil diperbarui!');
     }
 
     public function deleteAccount(Request $request)

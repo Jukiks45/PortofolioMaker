@@ -117,40 +117,75 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form class="modal-form" method="POST" action="/admin/templates" enctype="multipart/form-data" id="addTemplateForm">
+                <form class="modal-form" method="POST" action="/admin/templates" enctype="multipart/form-data" id="addTemplateForm" novalidate>
                     @csrf
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Nama Template</label>
-                            <input type="text" name="title" class="form-control" placeholder="Minimal Portfolio">
+                            <label class="form-label">Nama Template <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control @error('title') is-invalid @enderror"
+                                placeholder="Minimal Portfolio" value="{{ old('title') }}" required>
+                            @error('title')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Nama template wajib diisi.</div>
+                            @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Slug</label>
-                            <input type="text" name="slug" class="form-control" placeholder="minimal">
+                            <label class="form-label">Slug <span class="text-danger">*</span></label>
+                            <input type="text" name="slug" class="form-control @error('slug') is-invalid @enderror"
+                                placeholder="minimal" value="{{ old('slug') }}" required>
+                            @error('slug')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Slug wajib diisi dan unik.</div>
+                            @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Upload File HTML</label>
-                            <input type="file" name="html_file" class="form-control" accept=".html">
+                            <label class="form-label">Upload File HTML <span class="text-danger">*</span></label>
+                            <input type="file" name="html_file" class="form-control @error('html_file') is-invalid @enderror"
+                                accept=".html" required>
+                            @error('html_file')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">File HTML wajib diunggah.</div>
+                            @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Gambar Preview</label>
-                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <label class="form-label">Gambar Preview <span class="text-danger">*</span></label>
+                            <input type="file" name="image" class="form-control @error('image') is-invalid @enderror"
+                                accept="image/*" required>
+                            @error('image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Gambar preview wajib diunggah.</div>
+                            @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Kategori</label>
-                            <select name="category_name" class="form-select">
-                                <option value="Developer">Developer</option>
-                                <option value="Designer">Designer</option>
-                                <option value="Photographer">Photographer</option>
-                                <option value="General">General</option>
+                            <label class="form-label">Kategori <span class="text-danger">*</span></label>
+                            <select name="category_name" class="form-select @error('category_name') is-invalid @enderror" required>
+                                <option value="" disabled {{ old('category_name') ? '' : 'selected' }}>Pilih Kategori</option>
+                                <option value="Developer" {{ old('category_name') == 'Developer' ? 'selected' : '' }}>Developer</option>
+                                <option value="Designer" {{ old('category_name') == 'Designer' ? 'selected' : '' }}>Designer</option>
+                                <option value="Photographer" {{ old('category_name') == 'Photographer' ? 'selected' : '' }}>Photographer</option>
+                                <option value="General" {{ old('category_name') == 'General' ? 'selected' : '' }}>General</option>
                             </select>
+                            @error('category_name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Silakan pilih kategori template.</div>
+                            @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Status</label>
-                            <select name="status" class="form-select">
-                                <option value="active">Aktif</option>
-                                <option value="inactive">Nonaktif</option>
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select name="status" class="form-select @error('status') is-invalid @enderror" required>
+                                <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>Aktif</option>
+                                <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>Nonaktif</option>
                             </select>
+                            @error('status')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @else
+                                <div class="invalid-feedback">Pilih status template.</div>
+                            @enderror
                         </div>
                     </div>
                 </form>
@@ -167,7 +202,7 @@
 
 {{-- Preview Template --}}
 <div class="modal fade" id="previewTemplateModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
@@ -200,40 +235,46 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form id="editTemplateForm">
+                <form id="editTemplateForm" novalidate>
                     <input type="hidden" id="editTemplateId">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Nama Template</label>
-                            <input type="text" name="title" class="form-control" placeholder="Minimal Portfolio">
+                            <label class="form-label">Nama Template <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" placeholder="Minimal Portfolio" required>
+                            <div class="invalid-feedback">Nama template wajib diisi.</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Slug</label>
-                            <input type="text" name="slug" class="form-control" placeholder="minimal">
+                            <label class="form-label">Slug <span class="text-danger">*</span></label>
+                            <input type="text" name="slug" class="form-control" placeholder="minimal" required>
+                            <div class="invalid-feedback">Slug wajib diisi dan unik.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Ganti File HTML</label>
                             <input type="file" name="html_file" class="form-control" accept=".html">
+                            <div class="small text-muted mt-1">Kosongkan jika tidak ingin mengubah file HTML.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Ganti Gambar Preview</label>
                             <input type="file" name="image" class="form-control" accept="image/*">
+                            <div class="small text-muted mt-1">Kosongkan jika tidak ingin mengubah gambar.</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Kategori</label>
-                            <select name="category_name" class="form-select">
+                            <label class="form-label">Kategori <span class="text-danger">*</span></label>
+                            <select name="category_name" class="form-select" required>
                                 <option value="Developer">Developer</option>
                                 <option value="Designer">Designer</option>
                                 <option value="Photographer">Photographer</option>
                                 <option value="General">General</option>
                             </select>
+                            <div class="invalid-feedback">Silakan pilih kategori template.</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Status</label>
-                            <select name="status" class="form-select">
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select name="status" class="form-select" required>
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
                             </select>
+                            <div class="invalid-feedback">Silakan pilih status template.</div>
                         </div>
                     </div>
                 </form>
@@ -272,32 +313,66 @@
                 });
             }
 
+            // Handle Add Template Form Submit (Client-side validation)
+            const addTemplateForm = document.getElementById('addTemplateForm');
+            if (addTemplateForm) {
+                addTemplateForm.addEventListener('submit', function(e) {
+                    if (!this.checkValidity()) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    this.classList.add('was-validated');
+                });
+            }
+
             // Handle Edit Template Form Submit
-            if (document.getElementById('editTemplateForm')) {
-                document.getElementById('editTemplateForm').addEventListener('submit', function(e) {
+            const editForm = document.getElementById('editTemplateForm');
+            if (editForm) {
+                editForm.addEventListener('submit', function(e) {
                     e.preventDefault();
+
+                    if (!this.checkValidity()) {
+                        e.stopPropagation();
+                        this.classList.add('was-validated');
+                        return;
+                    }
 
                     const id = document.getElementById('editTemplateId').value;
 
-                    const data = {
-                        title: this.querySelector('input[name="title"]').value,
-                        slug: this.querySelector('input[name="slug"]').value,
-                        status: this.querySelector('select[name="status"]').value,
-                        category_name: this.querySelector('select[name="category_name"]').value
-                    };
+                    // Reset validation state
+                    this.classList.remove('was-validated');
+                    this.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
 
-                        fetch(`/admin/templates/${id}`, {
-                            method: 'PUT',
+                    fetch(`/admin/templates/${id}`, {
+                            method: 'POST', // Use POST with _method PUT for FormData
                             headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'Accept': 'application/json'
                             },
-                            body: JSON.stringify(data)
+                            body: (function() {
+                                const fd = new FormData(editForm);
+                                fd.append('_method', 'PUT');
+                                return fd;
+                            })()
                         })
-                        .then(res => {
-                            if (!res.ok) throw new Error('HTTP ' + res.status);
-                            return res.json();
+                        .then(async res => {
+                            const data = await res.json();
+                            if (res.status === 422) {
+                                // Handle validation errors
+                                Object.keys(data.errors).forEach(key => {
+                                    const input = editForm.querySelector(`[name="${key}"]`);
+                                    if (input) {
+                                        input.classList.add('is-invalid');
+                                        const feedback = input.nextElementSibling;
+                                        if (feedback && feedback.classList.contains('invalid-feedback')) {
+                                            feedback.textContent = data.errors[key][0];
+                                        }
+                                    }
+                                });
+                                throw new Error('Validation failed');
+                            }
+                            if (!res.ok) throw new Error(data.message || 'Gagal update template');
+                            return data;
                         })
                         .then(res => {
                             Swal.fire({
@@ -307,20 +382,33 @@
                                 timer: 1500,
                                 showConfirmButton: false
                             });
-                        })
-                        .then(() => {
-                            const row = document.querySelector(`[data-template-id="${id}"]`);
 
+                            const row = document.querySelector(`[data-template-id="${id}"]`);
                             if (row) {
+                                // Update title
                                 const titleEl = row.querySelector('.template-title');
-                                if (titleEl) titleEl.textContent = data.title;
+                                if (titleEl) titleEl.textContent = editForm.querySelector('input[name="title"]').value;
+
+                                // 🔥 Update image with cache busting
+                                const imgEl = row.querySelector('.template-image');
+                                if (imgEl && res.image_url) {
+                                    imgEl.src = res.image_url + '?t=' + new Date().getTime();
+                                }
+
+                                // Update preview button data attribute
+                                const previewBtn = row.querySelector('.btn-preview');
+                                if (previewBtn && res.image_url) {
+                                    previewBtn.setAttribute('data-template-image', res.image_url);
+                                }
                             }
 
                             bootstrap.Modal.getInstance(editTemplateModal).hide();
                         })
                         .catch(error => {
-                            console.error('ERROR DETAIL:', error);
-                            Swal.fire('Error', 'Gagal update template', 'error');
+                            if (error.message !== 'Validation failed') {
+                                console.error('ERROR DETAIL:', error);
+                                Swal.fire('Error', error.message || 'Gagal update template', 'error');
+                            }
                         });
                 });
             }

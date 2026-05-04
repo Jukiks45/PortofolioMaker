@@ -36,6 +36,32 @@ class PortfolioController extends Controller
 
     public function store(Request $request)
     {
+        // Validasi Dasar
+        $request->validate([
+            'name' => 'required|string|max:150',
+            'job_title' => 'required|string|max:150',
+            'email' => 'required|email|max:150',
+            'about' => 'required|string',
+            'skill_name' => 'required|array|min:1',
+            'skill_name.0' => 'required|string',
+            'profile_photo' => 'required_without:use_avatar|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'phone' => 'nullable|string|max:30',
+            'location' => 'nullable|string|max:255',
+            'website' => 'nullable|url|max:255',
+        ], [
+            'profile_photo.required_without' => 'Foto profil wajib diunggah.'
+        ]);
+
+        // Validasi Kondisional: Minimal Pendidikan atau Pengalaman
+        if (
+            empty($request->education_institution[0]) &&
+            empty($request->experience_company[0])
+        ) {
+            return back()->withErrors([
+                'education_institution' => 'Isi minimal salah satu: Pendidikan atau Pengalaman Kerja.'
+            ])->withInput();
+        }
+
         // ambil semua data form
         $data = $request->except('_token');
 
@@ -142,6 +168,12 @@ class PortfolioController extends Controller
             abort(404);
         }
 
+        // Proteksi: Harus berbayar (kecuali admin)
+        if (!$portfolio->is_paid && Auth::user()?->role !== 'admin') {
+            return redirect()->route('portfolio.download.page', $id)
+                ->with('error', 'Silakan selesaikan pembayaran untuk mengunduh PDF.');
+        }
+
         $template = $portfolio->template;
         $html = Storage::get($template->file_path);
         $data = $templateService->transform($portfolio->data);
@@ -154,6 +186,12 @@ class PortfolioController extends Controller
     public function downloadHtml($id, TemplateService $templateService)
     {
         $portfolio = \App\Models\Portfolio::findOrFail($id);
+
+        // Proteksi: Harus berbayar (kecuali admin)
+        if (!$portfolio->is_paid && Auth::user()?->role !== 'admin') {
+            return redirect()->route('portfolio.download.page', $id)
+                ->with('error', 'Silakan selesaikan pembayaran untuk mengunduh HTML.');
+        }
 
         $data = $templateService->transform($portfolio->data);
 
@@ -197,6 +235,31 @@ class PortfolioController extends Controller
     public function update(Request $request, $id)
     {
         $portfolio = \App\Models\Portfolio::findOrFail($id);
+        $hasPhoto = !empty($portfolio->data['profile_photo']);
+
+        // Validasi Dasar
+        $request->validate([
+            'name' => 'required|string|max:150',
+            'job_title' => 'required|string|max:150',
+            'email' => 'required|email|max:150',
+            'about' => 'required|string',
+            'skill_name' => 'required|array|min:1',
+            'skill_name.0' => 'required|string',
+            'profile_photo' => ($hasPhoto ? 'nullable' : 'required') . '|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'phone' => 'nullable|string|max:30',
+            'location' => 'nullable|string|max:255',
+            'website' => 'nullable|url|max:255',
+        ]);
+
+        // Validasi Kondisional: Minimal Pendidikan atau Pengalaman
+        if (
+            empty($request->education_institution[0]) &&
+            empty($request->experience_company[0])
+        ) {
+            return back()->withErrors([
+                'education_institution' => 'Isi minimal salah satu: Pendidikan atau Pengalaman Kerja.'
+            ])->withInput();
+        }
 
         $data = $request->except('_token', '_method');
 
@@ -322,6 +385,11 @@ class PortfolioController extends Controller
     public function website($slug, TemplateService $templateService)
     {
         $portfolio = \App\Models\Portfolio::where('slug', $slug)->firstOrFail();
+
+        // Proteksi: Harus berbayar untuk tampil publik (kecuali admin)
+        if (!$portfolio->is_paid && Auth::user()?->role !== 'admin') {
+            abort(403, 'Portfolio ini belum dipublikasikan atau menunggu pembayaran.');
+        }
 
         $data = $templateService->transform($portfolio->data);
 

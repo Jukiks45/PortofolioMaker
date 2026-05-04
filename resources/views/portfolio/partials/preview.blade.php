@@ -144,10 +144,10 @@
     <div class="actions">
         {{-- BACK & EDIT BUTTONS --}}
 
-        <a href="{{ route('portfolio.template', $portfolio->id) }}" class="btn btn-secondary">
+        <a href="{{ auth()->check() ? route('portfolio.template', $portfolio->id) : route('guest.portfolio.template', $portfolio->id) }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left me-1"></i> Kembali
         </a>
-        <a href="{{ route('portfolio.edit', $portfolio->id) }}" class="btn btn-secondary">
+        <a href="{{ auth()->check() ? route('portfolio.edit', $portfolio->id) : route('guest.portfolio.edit', $portfolio->id) }}" class="btn btn-secondary">
             <i class="fas fa-edit me-1"></i> Edit Data
         </a>
 

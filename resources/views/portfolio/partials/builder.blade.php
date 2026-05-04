@@ -1,3 +1,39 @@
+<style>
+    /* 1. Sembunyikan tanda centang hijau untuk SEMUA input secara default di was-validated */
+    .was-validated .form-control:valid,
+    .was-validated .form-select:valid {
+        border-color: #dee2e6 !important;
+        background-image: none !important;
+    }
+
+    /* 2. Hanya tampilkan warna HIJAU jika input teks sudah diisi (bukan placeholder) */
+    .was-validated .form-control:valid:not(:placeholder-shown) {
+        border-color: #198754 !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e") !important;
+    }
+
+
+    /* 4. Pastikan input yang INVALID tetap MERAH */
+    .was-validated .form-control:invalid,
+    .was-validated .form-control:invalid:focus,
+    .was-validated .form-select:invalid {
+        border-color: #dc3545 !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e") !important;
+        background-repeat: no-repeat !important;
+        background-position: right calc(0.375em + 0.1875rem) center !important;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem) !important;
+    }
+
+    /* 5. OVERRIDE: Pastikan DATE/MONTH tetap netral meskipun valid */
+    .was-validated .form-control[type="month"]:valid,
+    .was-validated .form-control[type="date"]:valid,
+    .was-validated .form-control[type="number"]:valid,
+    .was-validated select.form-select:valid {
+        border-color: #dee2e6 !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+</style>
 <div class="form-container">
 
     {{-- WIZARD --}}
@@ -32,10 +68,26 @@
         <p>Isi data diri Anda untuk membuat portfolio profesional</p>
     </div>
 
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Terjadi kesalahan!</strong>
+            </div>
+            <ul class="mb-0 mt-2">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <form id="portfolio-form"
-        action="{{ isset($portfolio) ? route('portfolio.update', $portfolio->id) : route('portfolio.store') }}"
+        action="{{ isset($portfolio) ? (auth()->check() ? route('portfolio.update', $portfolio->id) : route('guest.portfolio.update', $portfolio->id)) : route('portfolio.store') }}"
         method="POST"
-        enctype="multipart/form-data">
+        enctype="multipart/form-data"
+        novalidate>
 
         @csrf
 
@@ -54,9 +106,16 @@
             {{-- Foto Profil --}}
             <div class="mb-3">
                 <label class="form-label" style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569;">
-                    Foto Profil
+                    Foto Profil <span class="text-danger">*</span>
                 </label>
-                <input type="file" class="form-control" id="profile_photo" name="profile_photo" accept="image/*">
+                <input type="file" class="form-control @error('profile_photo') is-invalid @enderror" 
+                    id="profile_photo" name="profile_photo" accept="image/*"
+                    @if(!isset($portfolio->data['profile_photo']) && !auth()->user()?->avatar) required @endif>
+                @error('profile_photo')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @else
+                    <div class="invalid-feedback">Foto profil wajib diunggah agar CV terlihat profesional.</div>
+                @enderror
                 @php
                     $photoPath = $portfolio->data['profile_photo'] ?? null;
                     if (!$photoPath && auth()->user()?->avatar) {
@@ -80,57 +139,78 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <div class="form-floating">
-                        <input type="text" class="form-control" id="name" name="name"
+                        <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
                             placeholder="Nama Lengkap" required
-                            value="{{ $portfolio->data['name'] ?? (auth()->user()->name ?? '') }}">
+                            value="{{ old('name', $portfolio->data['name'] ?? (auth()->user()->name ?? '')) }}">
                         <label for="name">Nama Lengkap <span class="text-danger">*</span></label>
+                        <div class="invalid-feedback">
+                            @error('name') {{ $message }} @else Nama Lengkap wajib diisi. @enderror
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
-                        <input type="text" class="form-control" id="job_title" name="job_title"
+                        <input type="text" class="form-control @error('job_title') is-invalid @enderror" id="job_title" name="job_title"
                             placeholder="Jabatan" required
-                            value="{{ $portfolio->data['job_title'] ?? (auth()->user()->job_title ?? '') }}">
+                            value="{{ old('job_title', $portfolio->data['job_title'] ?? (auth()->user()->job_title ?? '')) }}">
                         <label for="job_title">Jabatan / Pekerjaan <span class="text-danger">*</span></label>
+                        <div class="invalid-feedback">
+                            @error('job_title') {{ $message }} @else Jabatan wajib diisi. @enderror
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
-                        <input type="email" class="form-control" id="email" name="email"
+                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
                             placeholder="Email" required
-                            value="{{ $portfolio->data['email'] ?? (auth()->user()->email ?? '') }}">
+                            value="{{ old('email', $portfolio->data['email'] ?? (auth()->user()->email ?? '')) }}">
                         <label for="email">Email <span class="text-danger">*</span></label>
+                        <div class="invalid-feedback">
+                            @error('email') {{ $message }} @else Email valid wajib diisi. @enderror
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
-                        <input type="tel" class="form-control" id="phone" name="phone"
+                        <input type="tel" class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone"
                             placeholder="Nomor HP"
-                            value="{{ $portfolio->data['phone'] ?? (auth()->user()->phone ?? '') }}">
+                            value="{{ old('phone', $portfolio->data['phone'] ?? (auth()->user()->phone ?? '')) }}">
                         <label for="phone">Nomor HP</label>
+                        <div class="invalid-feedback">
+                            @error('phone') {{ $message }} @enderror
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
-                        <input type="text" class="form-control" id="location" name="location"
+                        <input type="text" class="form-control @error('location') is-invalid @enderror" id="location" name="location"
                             placeholder="Lokasi"
-                            value="{{ $portfolio->data['location'] ?? (auth()->user()->location ?? '') }}">
+                            value="{{ old('location', $portfolio->data['location'] ?? (auth()->user()->location ?? '')) }}">
                         <label for="location">Lokasi</label>
+                        <div class="invalid-feedback">
+                            @error('location') {{ $message }} @enderror
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-floating">
-                        <input type="url" class="form-control" id="website" name="website"
+                        <input type="url" class="form-control @error('website') is-invalid @enderror" id="website" name="website"
                             placeholder="Website"
-                            value="{{ $portfolio->data['website'] ?? (auth()->user()->website ?? '') }}">
+                            value="{{ old('website', $portfolio->data['website'] ?? (auth()->user()->website ?? '')) }}">
                         <label for="website">Website / Portfolio URL</label>
+                        <div class="invalid-feedback">
+                            @error('website') {{ $message }} @else Gunakan format URL yang valid (http/https). @enderror
+                        </div>
                     </div>
                 </div>
                 <div class="col-12">
                     <div class="form-floating">
-                        <textarea class="form-control" id="about" name="about"
-                            placeholder="Tentang Saya" style="height:110px;">{{ $portfolio->data['about'] ?? (auth()->user()->bio ?? '') }}</textarea>
-                        <label for="about">Tentang Saya</label>
+                        <textarea class="form-control @error('about') is-invalid @enderror" id="about" name="about"
+                            placeholder="Tentang Saya" required style="height:110px;">{{ old('about', $portfolio->data['about'] ?? (auth()->user()->bio ?? '')) }}</textarea>
+                        <label for="about">Tentang Saya <span class="text-danger">*</span></label>
+                        <div class="invalid-feedback">
+                            @error('about') {{ $message }} @else Tentang Saya wajib diisi agar CV tidak terlihat kosong. @enderror
+                        </div>
                     </div>
                 </div>
             </div>
@@ -139,8 +219,15 @@
         {{-- ===== PENDIDIKAN ===== --}}
         <div class="form-section">
             <h4><i class="fas fa-graduation-cap"></i>Pendidikan</h4>
+            
+            @error('education_institution')
+            <div class="alert alert-warning py-2 small mb-3">
+                <i class="fas fa-info-circle me-1"></i> {{ $message }}
+            </div>
+            @enderror
+
 <div id="education-container">
-    @foreach($portfolio->data['education_institution'] ?? [''] as $i => $val)
+    @foreach(old('education_institution', $portfolio->data['education_institution'] ?? ['']) as $i => $val)
     <div class="education-item">
         <button type="button" class="remove-item" onclick="removeItem(this)">
             <i class="fas fa-times"></i>
@@ -148,36 +235,37 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <div class="form-floating">
-                    <input type="text" class="form-control" name="education_institution[]" placeholder="Institusi"
-                        value="{{ $portfolio->data['education_institution'][$i] ?? '' }}">
+                    <input type="text" class="form-control @error('education_institution') is-invalid @enderror" 
+                        name="education_institution[]" placeholder="Institusi"
+                        value="{{ old('education_institution.' . $i, $portfolio->data['education_institution'][$i] ?? '') }}">
                     <label>Institusi / Universitas</label>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-floating">
                     <input type="text" class="form-control" name="education_degree[]" placeholder="Gelar"
-                        value="{{ $portfolio->data['education_degree'][$i] ?? '' }}">
+                        value="{{ old('education_degree.' . $i, $portfolio->data['education_degree'][$i] ?? '') }}">
                     <label>Gelar</label>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-floating">
                     <input type="text" class="form-control" name="education_field[]" placeholder="Jurusan"
-                        value="{{ $portfolio->data['education_field'][$i] ?? '' }}">
+                        value="{{ old('education_field.' . $i, $portfolio->data['education_field'][$i] ?? '') }}">
                     <label>Jurusan</label>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-floating">
                     <input type="number" class="form-control" name="education_start_year[]" placeholder="Tahun Mulai"
-                        value="{{ $portfolio->data['education_start_year'][$i] ?? '' }}">
+                        value="{{ old('education_start_year.' . $i, $portfolio->data['education_start_year'][$i] ?? '') }}">
                     <label>Tahun Mulai</label>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-floating">
                     <input type="number" class="form-control" name="education_end_year[]" placeholder="Tahun Selesai"
-                        value="{{ $portfolio->data['education_end_year'][$i] ?? '' }}">
+                        value="{{ old('education_end_year.' . $i, $portfolio->data['education_end_year'][$i] ?? '') }}">
                     <label>Tahun Selesai</label>
                 </div>
             </div>
@@ -194,7 +282,8 @@
         <div class="form-section">
             <h4><i class="fas fa-briefcase"></i>Pengalaman Kerja</h4>
 <div id="experience-container">
-    @foreach($portfolio->data['experience_company'] ?? [''] as $i => $val)
+    @php $experiences = old('experience_company', $portfolio->data['experience_company'] ?? ['']); @endphp
+    @foreach($experiences as $i => $val)
     <div class="experience-item">
         <button type="button" class="remove-item" onclick="removeItem(this)">
             <i class="fas fa-times"></i>
@@ -202,42 +291,43 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <div class="form-floating">
-                    <input type="text" class="form-control" name="experience_company[]" placeholder="Perusahaan"
-                        value="{{ $val }}">
+                    <input type="text" class="form-control @error('education_institution') is-invalid @enderror" 
+                        name="experience_company[]" placeholder="Perusahaan"
+                        value="{{ old('experience_company.' . $i, $val) }}">
                     <label>Perusahaan</label>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-floating">
                     <input type="text" class="form-control" name="experience_position[]" placeholder="Jabatan"
-                        value="{{ $portfolio->data['experience_position'][$i] ?? '' }}">
+                        value="{{ old('experience_position.' . $i, $portfolio->data['experience_position'][$i] ?? '') }}">
                     <label>Jabatan</label>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-floating">
                     <input type="text" class="form-control" name="experience_location[]" placeholder="Lokasi"
-                        value="{{ $portfolio->data['experience_location'][$i] ?? '' }}">
+                        value="{{ old('experience_location.' . $i, $portfolio->data['experience_location'][$i] ?? '') }}">
                     <label>Lokasi</label>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-floating">
                     <input type="month" class="form-control" name="experience_start_date[]" placeholder="Mulai"
-                        value="{{ $portfolio->data['experience_start_date'][$i] ?? '' }}">
+                        value="{{ old('experience_start_date.' . $i, $portfolio->data['experience_start_date'][$i] ?? '') }}">
                     <label>Tanggal Mulai</label>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-floating">
                     <input type="month" class="form-control" name="experience_end_date[]" placeholder="Selesai"
-                        value="{{ $portfolio->data['experience_end_date'][$i] ?? '' }}">
+                        value="{{ old('experience_end_date.' . $i, $portfolio->data['experience_end_date'][$i] ?? '') }}">
                     <label>Tanggal Selesai</label>
                 </div>
             </div>
             <div class="col-12">
                 <div class="form-floating">
-                    <textarea class="form-control" name="experience_description[]" placeholder="Deskripsi" style="height:90px;">{{ $portfolio->data['experience_description'][$i] ?? '' }}</textarea>
+                    <textarea class="form-control" name="experience_description[]" placeholder="Deskripsi" style="height:90px;">{{ old('experience_description.' . $i, $portfolio->data['experience_description'][$i] ?? '') }}</textarea>
                     <label>Deskripsi Pekerjaan</label>
                 </div>
             </div>
@@ -254,26 +344,37 @@
         <div class="form-section">
             <h4><i class="fas fa-star"></i>Keterampilan</h4>
             <div id="skills-container">
-                @foreach($portfolio->data['skill_name'] ?? [''] as $i => $skill)
+                @php $skills = old('skill_name', $portfolio->data['skill_name'] ?? ['']); @endphp
+                @foreach($skills as $i => $skill)
                 <div class="skill-item">
+                    @if($i > 0)
                     <button type="button" class="remove-item" onclick="removeItem(this)">
                         <i class="fas fa-times"></i>
                     </button>
+                    @endif
                     <div class="row g-3">
                         <div class="col-md-8">
                             <div class="form-floating">
-                                <input type="text" class="form-control" name="skill_name[]" placeholder="Nama"
-                                    value="{{ $skill }}">
-                                <label>Nama Keterampilan</label>
+                                <input type="text" class="form-control @if($i == 0) @error('skill_name.0') is-invalid @enderror @endif" 
+                                    name="skill_name[]" placeholder="Nama"
+                                    @if($i == 0) required @endif
+                                    value="{{ old('skill_name.' . $i, $skill) }}">
+                                <label>Nama Keterampilan @if($i == 0) <span class="text-danger">*</span> @endif</label>
+                                @if($i == 0)
+                                <div class="invalid-feedback">
+                                    @error('skill_name.0') {{ $message }} @else Minimal harus ada 1 keterampilan agar CV menarik. @enderror
+                                </div>
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating">
                                 <select class="form-select" name="skill_level[]">
-                                    <option value="Pemula" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Pemula' ? 'selected' : '' }}>Pemula</option>
-                                    <option value="Menengah" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Menengah' ? 'selected' : '' }}>Menengah</option>
-                                    <option value="Mahir" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Mahir' ? 'selected' : '' }}>Mahir</option>
-                                    <option value="Ahli" {{ ($portfolio->data['skill_level'][$i] ?? '') == 'Ahli' ? 'selected' : '' }}>Ahli</option>
+                                    @php $level = old('skill_level.' . $i, $portfolio->data['skill_level'][$i] ?? 'Menengah'); @endphp
+                                    <option value="Pemula" {{ $level == 'Pemula' ? 'selected' : '' }}>Pemula</option>
+                                    <option value="Menengah" {{ $level == 'Menengah' ? 'selected' : '' }}>Menengah</option>
+                                    <option value="Mahir" {{ $level == 'Mahir' ? 'selected' : '' }}>Mahir</option>
+                                    <option value="Ahli" {{ $level == 'Ahli' ? 'selected' : '' }}>Ahli</option>
                                 </select>
                                 <label>Tingkat</label>
                             </div>
@@ -430,11 +531,11 @@
             @endauth
             <button type="submit" class="btn btn-primary">
                 @if(isset($portfolio))
-                    Update & Lihat Preview
-                    <i class="fas fa-eye ms-2"></i>
+                    Simpan & Lanjut
+                    <i class="fas fa-arrow-right ms-2"></i>
                 @elseif(isset($selectedTemplateId))
-                    Simpan & Lihat Preview
-                    <i class="fas fa-eye ms-2"></i>
+                    Simpan & Lanjut
+                    <i class="fas fa-arrow-right ms-2"></i>
                 @else
                     Selanjutnya: Pilih Template
                     <i class="fas fa-arrow-right ms-2"></i>
@@ -484,4 +585,20 @@ function addProject()       { cloneFirst('projects-container'); }
 function addLanguage()      { cloneFirst('language-container'); }
 function addCertification() { cloneFirst('certification-container'); }
 function addReference()     { cloneFirst('reference-container'); }
+
+// Bootstrap Client-side Validation
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation, #portfolio-form')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
 </script>

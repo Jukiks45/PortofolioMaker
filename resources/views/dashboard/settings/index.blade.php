@@ -27,61 +27,72 @@
                         Account Information
                     </h5>
 
-                    <form action="{{ route('profile.update') }}" method="POST">
+                    <form action="{{ route('profile.update') }}" method="POST" novalidate>
                         @csrf
                         <div class="mb-3">
-                            <label class="form-label">Full Name</label>
-                            <input type="text" name="name" class="form-control" placeholder="Your name" value="{{ old('name', $user->name) }}" required>
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" 
+                                placeholder="Nama Anda" value="{{ old('name', $user->name) }}" required>
+                            @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Email Address</label>
-                            <input type="email" name="email" class="form-control" placeholder="email@example.com" value="{{ old('email', $user->email) }}" required>
+                            <label class="form-label">Alamat Email</label>
+                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" 
+                                placeholder="email@example.com" value="{{ old('email', $user->email) }}" required>
+                            @error('email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <button type="submit" class="btn btn-primary">
-                            Save Changes
+                            Simpan Perubahan
                         </button>
-
                     </form>
-
                 </div>
             </div>
-
         </div>
-
 
         <!-- Change Password -->
         <div class="col-lg-6">
-
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-
                     <h5 class="fw-semibold mb-3">
-                        Change Password
+                        Ubah Kata Sandi
                     </h5>
 
-                    <form action="{{ route('settings.password') }}" method="POST">
+                    <form action="{{ route('settings.password') }}" method="POST" novalidate id="passwordForm">
                         @csrf
                         <div class="mb-3">
-                            <label class="form-label">Current Password</label>
-                            <input type="password" name="current_password" class="form-control" required>
+                            <label class="form-label">Kata Sandi Saat Ini</label>
+                            <input type="password" name="current_password" 
+                                class="form-control @error('current_password') is-invalid @enderror" 
+                                required>
+                            @error('current_password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">New Password</label>
-                            <input type="password" name="password" class="form-control" required>
+                            <label class="form-label">Kata Sandi Baru</label>
+                            <input type="password" name="password" 
+                                class="form-control @error('password') is-invalid @enderror" 
+                                required>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Confirm Password</label>
+                            <label class="form-label">Konfirmasi Kata Sandi</label>
                             <input type="password" name="password_confirmation" class="form-control" required>
                         </div>
 
                         <button type="submit" class="btn btn-primary">
-                            Update Password
+                            Perbarui Kata Sandi
                         </button>
-
                     </form>
 
                 </div>
@@ -123,20 +134,23 @@
 <script>
 function confirmDeleteAccount() {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "This action cannot be undone. All your portfolios will be permanently deleted!",
+        title: 'Apakah Anda yakin?',
+        text: "Tindakan ini tidak dapat dibatalkan. Semua portfolio Anda akan dihapus secara permanen!",
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: 'Ya, hapus!',
+        cancelButtonText: 'Batal'
     }).then((result) => {
         if (result.isConfirmed) {
             document.getElementById('deleteAccountForm').submit();
         }
     });
 }
+
+// Force re-populate password fields (browser security sometimes clears them)
+// (Removed because we switched to masked text inputs to fix the 'old()' issue)
 </script>
 
     </div>

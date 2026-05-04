@@ -95,51 +95,46 @@
         </div>
         <div class="col-lg-12">
             <div class="case-slider-widget owl-carousel">
-                <div class="case-slider-boxarea">
-                    <div class="img1 image-anime">
-                        <img src="{{ asset('assets/img/all-images/case/case-img1.png') }}" alt="">
-                    </div>
-                    <div class="content-area">
-                        <p>#Template Portfolio</p>
-                        <div class="space16"></div>
-                        <a href="#">Template Portfolio Modern</a>
-                        <div class="arrow">
-                            <a href="#">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
+                @forelse($templates as $template)
+                    <div class="case-slider-boxarea">
+                        <div class="img1 image-anime">
+                            @if($template->image_path)
+                                <img src="{{ asset('storage/' . $template->image_path) }}" alt="{{ $template->title }}">
+                            @else
+                                <img src="{{ asset('assets/img/all-images/case/case-img1.png') }}" alt="{{ $template->title }}">
+                            @endif
+                        </div>
+                        <div class="content-area">
+                            <p>#Template Portfolio</p>
+                            <div class="space16"></div>
+                            <a href="#">{{ $template->title }}</a>
+                            <div class="arrow">
+                                <a href="{{ route('guest.portfolio.create', ['template_id' => $template->id]) }}">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="case-slider-boxarea">
-                    <div class="img1 image-anime">
-                        <img src="{{ asset('assets/img/all-images/case/case-img2.png') }}" alt="">
-                    </div>
-                    <div class="content-area">
-                        <p>#Template Portfolio</p>
-                        <div class="space16"></div>
-                        <a href="#">Template Portfolio Kreatif</a>
-                        <div class="arrow">
-                            <a href="#">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
+                @empty
+                    {{-- Fallback jika belum ada template di database --}}
+                    @for($i = 1; $i <= 3; $i++)
+                        <div class="case-slider-boxarea">
+                            <div class="img1 image-anime">
+                                <img src="{{ asset('assets/img/all-images/case/case-img' . $i . '.png') }}" alt="">
+                            </div>
+                            <div class="content-area">
+                                <p>#Template Portfolio</p>
+                                <div class="space16"></div>
+                                <a href="#">Template Portfolio {{ $i }}</a>
+                                <div class="arrow">
+                                    <a href="#">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                <div class="case-slider-boxarea">
-                    <div class="img1 image-anime">
-                        <img src="{{ asset('assets/img/all-images/case/case-img3.png') }}" alt="">
-                    </div>
-                    <div class="content-area">
-                        <p>#Template Portfolio</p>
-                        <div class="space16"></div>
-                        <a href="#">Template Portfolio Minimalis</a>
-                        <div class="arrow">
-                            <a href="#">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                    @endfor
+                @endforelse
             </div>
         </div>
     </div>

@@ -12946,6 +12946,7 @@ Location:
   overflow: hidden;
   transition: all 0.4s;
   border-radius: 16px;
+  max-height: 400px;
 }
 .case1-section-area .case-slider-widget .case-slider-boxarea .img1 img {
   width: 100%;
@@ -12958,11 +12959,11 @@ Location:
 .case1-section-area .case-slider-widget .case-slider-boxarea .content-area {
   background: var(--ztc-bg-bg-1);
   border-radius: 8px;
-  padding: 20px 40px 20px 24px;
+  padding: 16px 32px 16px 20px;
   position: relative;
   z-index: 2;
   display: inline-block;
-  margin-top: -110px;
+  margin-top: -80px;
   margin-left: 28px;
 }
 @media (max-width: 767px) {

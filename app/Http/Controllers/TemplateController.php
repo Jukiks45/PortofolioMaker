@@ -15,12 +15,12 @@ class TemplateController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'slug' => ['required', 'string', 'max:150', 'unique:templates,slug'],
-            'category_name' => ['nullable', 'string'],
+            'category_name' => ['required', 'string'],
             'status' => ['required', 'in:active,inactive'],
 
             // FILE
             'html_file' => ['required', 'file', 'mimes:html'],
-            'image' => ['nullable', 'image'],
+            'image' => ['required', 'image', 'max:2048'],
         ]);
 
         // simpan HTML
@@ -113,22 +113,43 @@ class TemplateController extends Controller
         $template = Template::findOrFail($id);
 
         $request->validate([
-            'title' => 'sometimes|required|string|max:150',
-            'slug' => "sometimes|required|string|max:150|unique:templates,slug,$id",
-            'status' => 'sometimes|required|in:active,inactive',
-            'category_name' => 'sometimes|nullable|string'
+            'title' => 'required|string|max:150',
+            'slug' => "required|string|max:150|unique:templates,slug,$id",
+            'status' => 'required|in:active,inactive',
+            'category_name' => 'required|string',
+            'html_file' => 'nullable|file|mimes:html',
+            'image' => 'nullable|image|max:2048',
         ]);
 
         $data = $request->only(['title', 'slug', 'category_name']);
+        $data['status'] = $request->status === 'active' ? 1 : 0;
 
-        if ($request->has('status')) {
-            $data['status'] = $request->status === 'active' ? 1 : 0;
+        // Handle HTML file replacement
+        if ($request->hasFile('html_file')) {
+            // Delete old file
+            if ($template->file_path && Storage::exists($template->file_path)) {
+                Storage::delete($template->file_path);
+            }
+            $data['file_path'] = $request->file('html_file')->store('templates');
+        }
+
+        // Handle Image replacement
+        if ($request->hasFile('image')) {
+            // Delete old image
+            if ($template->image_path && Storage::exists('public/' . $template->image_path)) {
+                Storage::delete('public/' . $template->image_path);
+            }
+            $data['image_path'] = $request->file('image')->store('templates/images', 'public');
         }
 
         $template->update($data);
 
         return response()->json([
-            'success' => true
+            'success' => true,
+            'message' => 'Template berhasil diperbarui',
+            'image_url' => $template->image_path
+                ? asset('storage/' . $template->image_path)
+                : null
         ]);
     }
 

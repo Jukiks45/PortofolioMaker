@@ -62,9 +62,14 @@
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar-header">
-            <a href="/" class="sidebar-brand">
-                <i class="fas fa-briefcase"></i>
-                {{ config('app.name') }}
+            <a href="{{ url('/') }}" class="sidebar-brand"
+                style="display: flex; align-items: center; text-decoration: none;">
+                <img src="{{ asset('assets/img/logo/fav-logo4.png') }}" alt="Logo"
+                    style="height: 40px; width: auto; margin-right: -5px;">
+
+                <span style="font-weight: bold; font-size: 1.2em; color: inherit;">
+                    CVora
+                </span>
             </a>
         </div>
 
