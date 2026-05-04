@@ -102,7 +102,7 @@ Beberapa endpoint seperti URL publik (`/portfolio/{slug}`), *download* PDF, dan 
 
 ## 👥 Kontributor
 
-- Dikembangkan oleh Anda / Tim Anda.
+- Dikembangkan oleh CVora development.
 
 ---
 *Dokumentasi ini diperbarui secara berkala sesuai dengan perkembangan aplikasi.*
