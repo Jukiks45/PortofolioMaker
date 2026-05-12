@@ -166,24 +166,51 @@
         document.getElementById('summary-items').textContent = count + ' item';
     }
 
-    function sharePortfolio() {
-        const shareUrl = "{{ route('portfolio.website', $portfolio->slug) }}";
-        const portfolioName = document.getElementById('summary-name').textContent || 'Portfolio Saya';
+    // Dapatkan URL yang sedang aktif berdasarkan pilihan option card
+    function getActiveShareUrl() {
+        const selectedCard = document.querySelector('.option-card.selected');
+        const cards = document.querySelectorAll('.option-card');
+        const selectedIndex = Array.from(cards).indexOf(selectedCard);
 
-        if (navigator.share) {
-            navigator.share({
-                title: portfolioName,
-                text: 'Lihat portfolio saya: ' + portfolioName,
-                url: shareUrl
-            }).catch(() => copyToClipboard(shareUrl));
+        if (selectedIndex === 1) {
+            // Website Portfolio terpilih
+            return "{{ route('portfolio.website', $portfolio->slug) }}";
         } else {
-            copyToClipboard(shareUrl);
+            // PDF / CV terpilih (default)
+            return "{{ route('portfolio.render', $portfolio->id) }}";
         }
+    }
+
+    function sharePortfolio() {
+        const shareUrl = getActiveShareUrl();
+        const cards = document.querySelectorAll('.option-card');
+        const selectedIndex = Array.from(cards).indexOf(document.querySelector('.option-card.selected'));
+        const shareType = selectedIndex === 1 ? 'Website Portfolio' : 'CV / PDF';
+
+        Swal.fire({
+            title: 'Bagikan Portfolio',
+            text: shareType + ': ' + shareUrl,
+            icon: 'info',
+            showCancelButton: true,
+            showDenyButton: true,
+            confirmButtonColor: '#4f46e5',
+            denyButtonColor: '#6c757d',
+            cancelButtonColor: '#adb5bd',
+            confirmButtonText: 'Salin Link',
+            denyButtonText: 'Buka Link',
+            cancelButtonText: 'Tutup'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                copyToClipboard(shareUrl);
+            } else if (result.isDenied) {
+                window.open(shareUrl, '_blank');
+            }
+        });
     }
 
     function copyToClipboard(text) {
         navigator.clipboard.writeText(text).then(() => {
-            showToast('Link portfolio disalin ke clipboard!');
+            showToast('Link berhasil disalin ke clipboard!');
         }).catch(() => {
             const tmp = document.createElement('input');
             tmp.value = text;
@@ -191,18 +218,53 @@
             tmp.select();
             document.execCommand('copy');
             document.body.removeChild(tmp);
-            showToast('Link portfolio disalin ke clipboard!');
+            showToast('Link berhasil disalin ke clipboard!');
         });
     }
 
+    @auth
     function deletePortfolio() {
-        if (confirm('Apakah Anda yakin ingin menghapus portfolio ini? Aksi ini tidak dapat dibatalkan.')) {
-            sessionStorage.removeItem('portfolioData');
-            sessionStorage.removeItem('selectedTemplate');
-            window.location.href = '{{ route('portfolio.create') }}';
-        }
+        Swal.fire({
+            title: 'Yakin?',
+            text: 'Portfolio akan dihapus permanen',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('{{ route('portfolio.destroy', $portfolio->id) }}', {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil',
+                            text: 'Portfolio berhasil dihapus',
+                            timer: 1500,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.href = '{{ route('portfolio.index') }}';
+                        });
+                    } else {
+                        Swal.fire('Gagal', data.message || 'Terjadi kesalahan.', 'error');
+                    }
+                })
+                .catch(() => {
+                    Swal.fire('Error', 'Gagal menghapus data', 'error');
+                });
+            }
+        });
     }
-
+    @endauth
 
     document.addEventListener('DOMContentLoaded', loadPortfolioData);
 

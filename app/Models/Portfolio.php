@@ -12,6 +12,7 @@ class Portfolio extends Model
         'title',
         'data',
         'template_id',
+        'website_template',
         'is_paid',
         'slug'
     ];

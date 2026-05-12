@@ -24,7 +24,7 @@ class PortfolioController extends Controller
     public function create(Request $request)
     {
         $selectedTemplateId = $request->query('template_id');
-        
+
         if ($selectedTemplateId) {
             session(['selected_template_id' => $selectedTemplateId]);
         }
@@ -90,7 +90,7 @@ class PortfolioController extends Controller
         // USER FLOW
         if ($user) {
             $templateId = $request->template_id ?: session('selected_template_id');
-            
+
             if ($templateId) {
                 $portfolio->update(['template_id' => $templateId]);
                 session()->forget('selected_template_id');
@@ -110,11 +110,33 @@ class PortfolioController extends Controller
         $portfolio = \App\Models\Portfolio::findOrFail($id);
         $templates = \App\Models\Template::where('status', 1)->get();
 
+        // Hardcoded website templates as they are Blade files
+        $websiteTemplates = [
+            (object)[
+                'id' => 'template1',
+                'title' => 'Modern Dark Portfolio',
+                'image_path' => 'templates/images/template1.png', // Placeholder path
+                'category_name' => 'Modern'
+            ],
+            (object)[
+                'id' => 'template2', // ini harus sama dengan nama file minimal.blade.php
+                'title' => 'Editorial Bento',
+                'image_path' => 'templates/images/template2.png', // pastikan gambar preview ada
+                'category_name' => 'Minimalist'
+            ],
+            (object)[
+                'id' => 'template3', // ini harus sama dengan nama file minimal.blade.php
+                'title' => 'Fashion Kinetic',
+                'image_path' => 'templates/images/template3.png', // pastikan gambar preview ada
+                'category_name' => 'Minimalist'
+            ],
+        ];
+
         $view = Auth::check()
             ? 'dashboard.portfolio.template'
             : 'portfolio.template';
 
-        return view($view, compact('portfolio', 'templates'));
+        return view($view, compact('portfolio', 'templates', 'websiteTemplates'));
     }
 
     public function preview($id, TemplateService $templateService)
@@ -130,9 +152,16 @@ class PortfolioController extends Controller
 
         // simpan template_id jika ada
         if (request('template_id')) {
-            $portfolio->update([
-                'template_id' => request('template_id')
-            ]);
+            $portfolio->template_id = request('template_id');
+        }
+
+        // simpan website_template jika ada
+        if (request('website_template_id')) {
+            $portfolio->website_template = request('website_template_id');
+        }
+
+        if ($portfolio->isDirty()) {
+            $portfolio->save();
         }
 
         $data = $templateService->transform($portfolio->data);
@@ -319,7 +348,7 @@ class PortfolioController extends Controller
         $params = [
             'transaction_details' => [
                 'order_id' => $orderId,
-                'gross_amount' => 10000, // harga sementara
+                'gross_amount' => 2000, // harga sementara
             ],
             'customer_details' => [
                 'first_name' => $portfolio->data['name'] ?? 'Guest',
@@ -393,7 +422,9 @@ class PortfolioController extends Controller
 
         $data = $templateService->transform($portfolio->data);
 
-        return view('templates.website', $data);
+        $template = 'templates.' . ($portfolio->website_template ?: 'template1');
+
+        return view($template, $data);
     }
 
     public function previewPartial($id)

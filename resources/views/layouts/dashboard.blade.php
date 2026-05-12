@@ -20,7 +20,7 @@
         <link rel="stylesheet" href="{{ asset('css/portfolio/create.css') }}">
     @endif
 
-    @if (request()->is('portfolio/template'))
+    @if (request()->routeIs('portfolio.template') || request()->routeIs('guest.portfolio.template'))
         <link rel="stylesheet" href="{{ asset('css/portfolio/template.css') }}">
     @endif
 

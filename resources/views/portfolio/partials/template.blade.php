@@ -23,22 +23,65 @@
     {{-- HEADER --}}
     <div class="form-header">
         <h2><i class="fas fa-palette me-2"></i>Pilih Template Portfolio</h2>
-        <p>Pilih template yang paling sesuai dengan gaya dan kebutuhan Anda</p>
+        <p>Pilih template CV untuk PDF dan template Website untuk tampilan publik Anda</p>
     </div>
 
-    {{-- GRID --}}
-    <div class="template-grid">
-        @foreach($templates as $template)
-            <div class="template-card" onclick="selectTemplate({{ $template->id }}, this)">
-                <div class="template-preview">
-                    <img src="{{ asset('storage/' . $template->image_path) }}" alt="{{ $template->title }}" width="300" height="420">
-                </div>
-                <div class="template-info">
-                    <div class="template-name">{{ $template->title }}</div>
-                    <div class="template-style">{{ $template->category_name }}</div>
-                </div>
+    {{-- TABS --}}
+    <ul class="nav nav-pills mb-4 justify-content-center custom-tabs" id="templateTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="cv-tab" data-bs-toggle="pill" data-bs-target="#cv-templates" type="button" role="tab">
+                <i class="fas fa-file-pdf me-2"></i>Template CV (PDF)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="website-tab" data-bs-toggle="pill" data-bs-target="#website-templates" type="button" role="tab">
+                <i class="fas fa-globe me-2"></i>Template Website
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="templateTabContent">
+        {{-- CV TEMPLATES --}}
+        <div class="tab-pane fade show active" id="cv-templates" role="tabpanel">
+            <div class="template-grid">
+                {{-- Anggap semua di DB saat ini adalah CV --}}
+                @foreach($templates as $template)
+                    <div class="template-card {{ ($portfolio->template_id == $template->id || session('selected_template_id') == $template->id) ? 'selected' : '' }}" 
+                        data-type="cv" data-id="{{ $template->id }}" onclick="selectTemplate('{{ $template->id }}', 'cv', this)">
+                        <div class="template-preview">
+                            <img src="{{ asset('storage/' . $template->image_path) }}" alt="{{ $template->title }}">
+                        </div>
+                        <div class="template-info">
+                            <div class="template-name">{{ $template->title }}</div>
+                            <div class="template-style">{{ $template->category_name }}</div>
+                        </div>
+                    </div>
+                @endforeach
+                @if($templates->isEmpty())
+                    <div class="col-12 text-center py-5">
+                        <p class="text-muted">Belum ada template CV tersedia.</p>
+                    </div>
+                @endif
             </div>
-        @endforeach
+        </div>
+
+        {{-- WEBSITE TEMPLATES --}}
+        <div class="tab-pane fade" id="website-templates" role="tabpanel">
+            <div class="template-grid">
+                @foreach($websiteTemplates as $wTpl)
+                    <div class="template-card {{ $portfolio->website_template == $wTpl->id ? 'selected' : '' }}" 
+                        data-type="website" data-id="{{ $wTpl->id }}" onclick="selectTemplate('{{ $wTpl->id }}', 'website', this)">
+                        <div class="template-preview">
+                            <img src="{{ asset('storage/' . $wTpl->image_path) }}" alt="{{ $wTpl->title }}">
+                        </div>
+                        <div class="template-info">
+                            <div class="template-name">{{ $wTpl->title }}</div>
+                            <div class="template-style">{{ $wTpl->category_name }}</div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
     </div>
 
     {{-- ACTIONS --}}
@@ -65,37 +108,66 @@ const routes = {
         ? route('portfolio.preview', $portfolio->id)
         : route('guest.portfolio.preview', $portfolio->id) }}"
 };
-let selectedTemplate = '';
 
-function selectTemplate(templateId, element) {
-    document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+let selectedCV = "{{ session('selected_template_id') ?? '' }}";
+let selectedWebsite = "{{ $portfolio->website_template ?? '' }}";
+
+function selectTemplate(templateId, type, element) {
+    // Hilangkan seleksi hanya di dalam tab yang sama (berdasarkan tipe)
+    const container = element.closest('.tab-pane');
+    container.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+    
     element.classList.add('selected');
-    selectedTemplate = templateId;
-    document.getElementById('preview-btn').disabled = false;
+    
+    if (type === 'cv') {
+        selectedCV = templateId;
+        sessionStorage.setItem('selectedTemplate', templateId);
+    } else {
+        selectedWebsite = templateId;
+        sessionStorage.setItem('selectedWebsite', templateId);
+    }
+    
+    // Aktifkan tombol preview jika minimal salah satu dipilih
+    document.getElementById('preview-btn').disabled = !(selectedCV || selectedWebsite);
 
     // Toast feedback
-    showToast('Template "' + element.querySelector('.template-name').textContent + '" dipilih!');
+    const name = element.querySelector('.template-name').textContent;
+    showToast(`Template ${type.toUpperCase()} "${name}" dipilih!`);
 }
 
-
 function goToPreview() {
-    if (selectedTemplate) {
-        sessionStorage.setItem('selectedTemplate', selectedTemplate);
-        window.location.href = routes.preview + '?template_id=' + selectedTemplate;
+    if (selectedCV || selectedWebsite) {
+        let url = routes.preview + '?';
+        if (selectedCV) url += 'template_id=' + selectedCV + '&';
+        if (selectedWebsite) url += 'website_template_id=' + selectedWebsite;
+        
+        window.location.href = url;
     } else {
         showToast('Silakan pilih template terlebih dahulu!', 'warning');
     }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const saved = sessionStorage.getItem('selectedTemplate');
-    if (saved) {
-        const card = document.querySelector('[onclick*="' + saved + '"]');
+    // Restore selection from sessionStorage if exists
+    const savedCV = sessionStorage.getItem('selectedTemplate') || selectedCV;
+    const savedWeb = sessionStorage.getItem('selectedWebsite') || selectedWebsite;
+    
+    if (savedCV) {
+        const card = document.querySelector(`.template-card[data-type="cv"][data-id="${savedCV}"]`);
         if (card) {
             card.classList.add('selected');
-            selectedTemplate = saved;
-            document.getElementById('preview-btn').disabled = false;
+            selectedCV = savedCV;
         }
     }
+    
+    if (savedWeb) {
+        const card = document.querySelector(`.template-card[data-type="website"][data-id="${savedWeb}"]`);
+        if (card) {
+            card.classList.add('selected');
+            selectedWebsite = savedWeb;
+        }
+    }
+    
+    document.getElementById('preview-btn').disabled = !(selectedCV || selectedWebsite);
 });
 </script>

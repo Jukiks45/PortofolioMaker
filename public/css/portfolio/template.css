@@ -32,6 +32,41 @@
     margin: 0;
 }
 
+/* Tabs Styling */
+.custom-tabs {
+    background: #f1f5f9;
+    padding: 5px;
+    border-radius: 12px;
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 2rem auto !important;
+    gap: 3px;
+}
+
+.custom-tabs .nav-link {
+    border-radius: 9px;
+    padding: 9px 22px;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+}
+
+/* ✅ TAB AKTIF - solid indigo, clean */
+.custom-tabs .nav-link.active {
+    background: #4f46e5;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+}
+
+.custom-tabs .nav-link:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.8);
+    color: #334155;
+}
+
 
 /* =========================
    TEMPLATE GRID
