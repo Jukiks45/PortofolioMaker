@@ -348,7 +348,7 @@ class PortfolioController extends Controller
         $params = [
             'transaction_details' => [
                 'order_id' => $orderId,
-                'gross_amount' => 2000, // harga sementara
+                'gross_amount' => 7500, // harga sementara
             ],
             'customer_details' => [
                 'first_name' => $portfolio->data['name'] ?? 'Guest',
