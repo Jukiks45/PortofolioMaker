@@ -99,6 +99,19 @@ return [
 
     'key' => env('APP_KEY'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kredensial Seeder Admin
+    |--------------------------------------------------------------------------
+    |
+    | Dipakai oleh Database\Seeders\UserSeeder. Di production, ADMIN_PASSWORD
+    | wajib diisi; jangan memakai password default.
+    |
+    */
+
+    'admin_email' => env('ADMIN_EMAIL', 'admin@gmail.com'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', ''))

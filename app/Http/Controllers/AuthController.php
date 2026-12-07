@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Portfolio;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -47,7 +48,28 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $this->claimGuestPortfolios($user);
+
         return redirect()->route('dashboard');
+    }
+
+    /**
+     * Portofolio yang dibuat sebagai guest di sesi ini dijadikan milik akun
+     * setelah login/register, sehingga aksesnya tidak hilang.
+     */
+    private function claimGuestPortfolios(User $user): void
+    {
+        $ids = array_map('intval', (array) session('guest_portfolios', []));
+
+        if ($ids === []) {
+            return;
+        }
+
+        Portfolio::whereIn('id', $ids)
+            ->whereNull('user_id')
+            ->update(['user_id' => $user->id]);
+
+        session()->forget('guest_portfolios');
     }
 
     /*
@@ -66,6 +88,8 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+
+            $this->claimGuestPortfolios($user);
 
             if ($user->role === 'admin') {
                 return redirect()->route('admin.index');

@@ -1,0 +1,49 @@
+kind: wasmer.io/App.v0
+name: portofolio-maker
+package: .
+description: Portfolio Maker - Laravel 12 portfolio & CV builder
+
+# Owner diisi otomatis oleh `wasmer deploy` (atau isi manual dengan username Wasmer Anda).
+# owner: username-anda
+
+# PHP built-in server melayani satu request per instance, jadi aktifkan mode ini
+# agar Wasmer tidak mengirim request paralel ke instance yang sama.
+scaling:
+  mode: single_concurrency
+
+volumes:
+  # Foto/avatar lama yang ditulis ke public/uploads.
+  - name: uploads
+    mount: /app/public/uploads
+
+  # Template HTML yang di-upload admin lewat dashboard (TemplateController).
+  - name: templates
+    mount: /app/storage/app/private/templates
+
+  # Foto profil portofolio disimpan Laravel di storage/app/public/profiles.
+  # Volume yang sama di-mount dua kali supaya file bisa langsung diakses
+  # dari /storage/... tanpa perlu `php artisan storage:link`.
+  - name: profiles
+    mount: /app/storage/app/public
+  - name: profiles
+    mount: /app/public/storage
+
+# Environment non-rahasia. Rahasia (APP_KEY, Midtrans, DB_PASSWORD) sebaiknya
+# diset lewat dashboard Wasmer atau `wasmer app secrets create NAMA nilai`.
+env:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://portofolio-maker.wasmer.app
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mysql
+
+# MySQL otomatis dari Wasmer Edge. Kredensialnya di-inject sebagai env:
+# DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD.
+capabilities:
+  database:
+    engine: mysql
+
+# Wajib diset sebagai secret/env sebelum deploy:
+#   APP_KEY=base64:...            (php artisan key:generate --show)
+#   MIDTRANS_SERVER_KEY, MIDTRANS_CLIENT_KEY, MIDTRANS_IS_PRODUCTION
+#   ADMIN_EMAIL, ADMIN_PASSWORD

@@ -1,0 +1,43 @@
+.git
+.gitignore
+.gitattributes
+.github
+
+# Secrets - jangan pernah masuk image
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Dependensi lokal
+vendor
+node_modules
+
+# Artefak runtime
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/pail
+public/build
+public/hot
+public/storage
+*.log
+
+# Berkas pengembangan / sampah repo
+tests
+_ide_helper.php
+_ide_helper_models.php
+sc.txt
+fix_quotes.js
+fix_quotes.ps1
+fix_quotes.py
+format_template.html
+pengingat.md
+TODO.md
+TODO-slug.md
+portfolios
+portfolios)
+Ini test portfolio])
+database/database.sqlite

@@ -21,7 +21,7 @@ Aplikasi ini menggunakan model bisnis **Freemium + Pay-per-use**:
 
 ## 🛠️ Teknologi yang Digunakan
 
-- **Backend**: Laravel 12 (PHP ^8.2)
+- **Backend**: Laravel 12 (PHP ^8.2.36; disarankan 8.4.28+)
 - **Frontend**: Blade Templating, Vanilla CSS, JavaScript
 - **Database**: MySQL
 - **Payment Gateway**: Midtrans
@@ -30,7 +30,7 @@ Aplikasi ini menggunakan model bisnis **Freemium + Pay-per-use**:
 ## 📋 Persyaratan Sistem
 
 Pastikan sistem Anda memenuhi persyaratan berikut sebelum melakukan instalasi:
-- PHP >= 8.2
+- PHP >= 8.2.36 (disarankan 8.4.28+ karena patch keamanan 19 Nov 2026)
 - Composer
 - Node.js & NPM
 - MySQL / MariaDB
@@ -99,6 +99,22 @@ Pastikan sistem Anda memenuhi persyaratan berikut sebelum melakukan instalasi:
 ## 🔒 Proteksi dan Akses (Premium)
 
 Beberapa endpoint seperti URL publik (`/portfolio/{slug}`), *download* PDF, dan HTML secara otomatis dilindungi oleh sistem. Jika status portofolio belum `is_paid = true`, sistem akan memblokir akses atau mengarahkan pengguna ke halaman pembayaran, kecuali diakses oleh Admin.
+
+## 🔐 Keamanan
+
+Proyek ini sudah di-hardening mengikuti rilis keamanan PHP 19 November 2026:
+
+- PHP minimum `^8.2.36` (disarankan 8.4.28+)
+- Dependensi sudah bebas advisory (`composer audit` bersih)
+- `APP_DEBUG=false` untuk akses publik
+- Docker image dipin ke `php:8.4.28-apache`
+
+Baca **[SECURITY.md](SECURITY.md)** untuk checklist deploy lengkap, dan
+verifikasi dengan:
+
+```bash
+php artisan security:check
+```
 
 ## 👥 Kontributor
 

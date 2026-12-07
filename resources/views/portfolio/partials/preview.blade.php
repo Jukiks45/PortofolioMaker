@@ -342,15 +342,23 @@
         fetch('/portfolio/{{ $portfolio->id }}/snap-token')
             .then(response => response.json())
             .then(data => {
+                if (!data.token) {
+                    showToast(data.message || 'Gagal memulai pembayaran.', 'error');
+                    return;
+                }
+
                 snap.pay(data.token, {
                     onSuccess: function(result) {
-                        // Pembayaran berhasil - call mark-paid endpoint
-                        fetch('/portfolio/{{ $portfolio->id }}/mark-paid', {
+                        // Verifikasi status ke server (server cek ulang ke Midtrans)
+                        fetch('/portfolio/{{ $portfolio->id }}/verify-payment', {
                                 method: 'POST',
                                 headers: {
                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                                     'Content-Type': 'application/json'
-                                }
+                                },
+                                body: JSON.stringify({
+                                    order_id: result.order_id || data.order_id
+                                })
                             })
                             .then(response => response.json())
                             .then(data => {

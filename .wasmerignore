@@ -1,0 +1,60 @@
+# File/folder yang tidak perlu ikut ke bundle Wasmer Edge.
+# Dipakai oleh `wasmer package` / `wasmer deploy`.
+
+# --- Rahasia & environment lokal ---
+.env
+.env.*
+!.env.example
+.env.backup
+
+# --- VCS & editor ---
+.git/
+.github/
+.vscode/
+.idea/
+.fleet/
+.nova/
+.zed/
+
+# --- Node (aset statis sudah dibangun ke public/build) ---
+node_modules/
+npm-debug.log*
+yarn-error.log*
+public/hot
+
+# --- Symlink storage lokal; diganti volume Wasmer saat runtime ---
+public/storage
+
+# --- Test & tooling ---
+tests/
+phpunit.xml
+.phpunit.cache/
+.phpunit.result.cache
+_ide_helper.php
+_ide_helper_models.php
+
+# --- Log & cache runtime ---
+# Folder tetap dikirim (kosong) agar Laravel bisa menulis cache/compiled view.
+storage/logs/*
+storage/framework/cache/data/*
+!storage/framework/cache/data/.gitignore
+storage/framework/sessions/*
+!storage/framework/sessions/.gitignore
+storage/framework/views/*
+!storage/framework/views/.gitignore
+bootstrap/cache/*.php
+
+# --- Dokumentasi & file lokal ---
+CONTEXT.md
+SECURITY.md
+README.md
+PANDUAN_PENGGUNA.md
+TODO.md
+TODO-slug.md
+pengingat.md
+sc.txt
+fix_quotes.js
+fix_quotes.ps1
+fix_quotes.py
+format_template.html
+*.sqlite

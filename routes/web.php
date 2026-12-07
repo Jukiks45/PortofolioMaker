@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PortfolioController;
-use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\TemplateController;
+use Illuminate\Support\Facades\Route;
 
 /* --- Landing Page --- */
 
@@ -17,18 +17,18 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 });
 
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 /* --- Portfolio Flow (Public/Guest) --- */
 Route::get('/create-portfolio', [PortfolioController::class, 'create'])->name('guest.portfolio.create');
-Route::post('/portfolio', [PortfolioController::class, 'store'])->name('portfolio.store');
-Route::get('/portfolio-template/{id}', [PortfolioController::class, 'showTemplate'])->name('guest.portfolio.template'); // RECOVERED
-Route::get('/portfolio-preview/{id}', [PortfolioController::class, 'preview'])->name('guest.portfolio.preview');
-Route::get('/portfolio-download/{id}', [PortfolioController::class, 'download'])->name('guest.portfolio.download'); // RECOVERED
-Route::get('/{id}/edit', [PortfolioController::class, 'edit'])->name('guest.portfolio.edit'); // RECOVERED
-Route::put('/{id}', [PortfolioController::class, 'update'])->name('guest.portfolio.update');
+Route::post('/portfolio', [PortfolioController::class, 'store'])->middleware('throttle:20,1')->name('portfolio.store');
+Route::get('/portfolio-template/{id}', [PortfolioController::class, 'showTemplate'])->whereNumber('id')->name('guest.portfolio.template');
+Route::get('/portfolio-preview/{id}', [PortfolioController::class, 'preview'])->whereNumber('id')->name('guest.portfolio.preview');
+Route::get('/portfolio-download/{id}', [PortfolioController::class, 'download'])->whereNumber('id')->name('guest.portfolio.download');
+Route::get('/{id}/edit', [PortfolioController::class, 'edit'])->whereNumber('id')->name('guest.portfolio.edit');
+Route::put('/{id}', [PortfolioController::class, 'update'])->whereNumber('id')->name('guest.portfolio.update');
 
 /* --- Protected Routes (Auth Required) --- */
 Route::middleware('auth')->group(function () {
@@ -85,31 +85,25 @@ Route::get('/portfolio/{id}/render', [PortfolioController::class, 'render'])
 
 // Download routes
 Route::get('/portfolio/{id}/print', [PortfolioController::class, 'print'])
+    ->whereNumber('id')
     ->name('portfolio.print');
 
 Route::get('/portfolio/{id}/download-html', [PortfolioController::class, 'downloadHtml'])
+    ->whereNumber('id')
     ->name('portfolio.download.html');
 
 // Snap Token endpoint
 Route::get('/portfolio/{id}/snap-token', [PortfolioController::class, 'getSnapToken'])
+    ->whereNumber('id')
+    ->middleware('throttle:10,1')
     ->name('portfolio.snap-token');
+
+// Verifikasi pembayaran ke Midtrans (bukan lagi "mark paid" tanpa bukti)
+Route::post('/portfolio/{id}/verify-payment', [PortfolioController::class, 'verifyPayment'])
+    ->whereNumber('id')
+    ->middleware('throttle:10,1')
+    ->name('portfolio.verify-payment');
 
 // Midtrans Callback (for payment notification)
 Route::post('/midtrans/callback', [PortfolioController::class, 'midtransCallback'])
     ->name('midtrans.callback');
-
-// Development payment simulation endpoint
-Route::post('/portfolio/{id}/mark-paid', function ($id) {
-    $portfolio = \App\Models\Portfolio::findOrFail($id);
-
-    // Protection against bypassing - only update if not already paid
-    if ($portfolio->is_paid) {
-        return response()->json(['message' => 'Already paid']);
-    }
-
-    $portfolio->update([
-        'is_paid' => true
-    ]);
-
-    return response()->json(['success' => true]);
-});

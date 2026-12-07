@@ -1,0 +1,12 @@
+# Jaring pengaman bila document root salah diarahkan ke root proyek.
+# Idealnya document root tetap diarahkan ke folder public/.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|artisan|phpunit\.xml|package(-lock)?\.json|vite\.config\.js|_ide_helper.*\.php|.*\.(md|sql|log))$">
+    Require all denied
+</FilesMatch>
