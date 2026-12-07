@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Jangan daftarkan route bawaan Laravel di /storage/{path}: route itu
+            // melayani storage/app/private dan menimpa route publik kita di
+            // routes/web.php yang melayani storage/app/public.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

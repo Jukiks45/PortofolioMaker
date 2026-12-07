@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Artefak test di dalam vendor (vendor ikut di-commit untuk deploy Wasmer Edge)
+/vendor/pestphp/pest/.temp/test-results

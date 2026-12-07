@@ -11,6 +11,25 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+/* --- File publik dari storage/app/public ---
+ * Di Wasmer Edge tidak ada symlink public/storage (volume tidak bisa di-hardlink),
+ * jadi /storage/... dilayani langsung dari disk dengan proteksi path traversal.
+ */
+Route::get('/storage/{path}', function (string $path) {
+    $root = realpath(storage_path('app/public'));
+    $file = realpath(storage_path('app/public/'.$path));
+
+    if ($root === false || $file === false) {
+        abort(404);
+    }
+
+    if (! str_starts_with($file, $root.DIRECTORY_SEPARATOR) || ! is_file($file)) {
+        abort(404);
+    }
+
+    return response()->file($file);
+})->where('path', '.*')->name('storage.public');
+
 /* --- Authentication --- */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

@@ -21,12 +21,10 @@ volumes:
     mount: /app/storage/app/private/templates
 
   # Foto profil portofolio disimpan Laravel di storage/app/public/profiles.
-  # Volume yang sama di-mount dua kali supaya file bisa langsung diakses
-  # dari /storage/... tanpa perlu `php artisan storage:link`.
+  # File diakses lewat route /storage/{path} (routes/web.php), jadi tidak perlu
+  # symlink public/storage maupun mount kedua di /app/public/storage.
   - name: profiles
     mount: /app/storage/app/public
-  - name: profiles
-    mount: /app/public/storage
 
 # Environment non-rahasia. Rahasia (APP_KEY, Midtrans, DB_PASSWORD) sebaiknya
 # diset lewat dashboard Wasmer atau `wasmer app secrets create NAMA nilai`.
