@@ -61,7 +61,7 @@ class PortfolioController extends Controller
 
     private function allowedWebsiteTemplates(): array
     {
-        return ['template1', 'template2', 'template3'];
+        return array_map(fn ($template) => $template->id, self::websiteTemplates());
     }
 
     public function create(Request $request)
@@ -171,7 +171,22 @@ class PortfolioController extends Controller
         $templates = Template::where('status', 1)->get();
 
         // Hardcoded website templates as they are Blade files
-        $websiteTemplates = [
+        $websiteTemplates = self::websiteTemplates();
+
+        $view = Auth::check()
+            ? 'dashboard.portfolio.template'
+            : 'portfolio.template';
+
+        return view($view, compact('portfolio', 'templates', 'websiteTemplates'));
+    }
+
+    /**
+     * Daftar template website (file Blade di resources/views/templates).
+     * `id` harus sama dengan nama file: templates/{id}.blade.php
+     */
+    public static function websiteTemplates(): array
+    {
+        return [
             (object) [
                 'id' => 'template1',
                 'title' => 'Modern Dark Portfolio',
@@ -190,13 +205,40 @@ class PortfolioController extends Controller
                 'image_path' => 'templates/images/template3.png', // pastikan gambar preview ada
                 'category_name' => 'Minimalist',
             ],
+            (object)[
+                'id' => 'template4',
+                'title' => 'Editorial Light',
+                'image_path' => 'templates/images/template4.png',
+                'category_name' => 'Minimalist'
+            ],
+            (object)[
+                'id' => 'template5',
+                'title' => 'Neo Brutalist',
+                'image_path' => 'templates/images/template5.png',
+                'category_name' => 'Bold'
+            ],
+            (object)[
+                'id' => 'template6',
+                'title' => 'Corporate Slate',
+                'image_path' => 'templates/images/template6.png',
+                'category_name' => 'Professional'
+            ],
         ];
+    }
 
-        $view = Auth::check()
-            ? 'dashboard.portfolio.template'
-            : 'portfolio.template';
+    /**
+     * Nama view template website yang aman (whitelist berdasarkan daftar id).
+     */
+    private function websiteTemplateView($portfolio): string
+    {
+        $allowed = array_map(fn ($template) => $template->id, self::websiteTemplates());
+        $selected = $portfolio->website_template;
 
-        return view($view, compact('portfolio', 'templates', 'websiteTemplates'));
+        if (!in_array($selected, $allowed, true)) {
+            $selected = 'template1';
+        }
+
+        return 'templates.' . $selected;
     }
 
     public function preview($id, TemplateService $templateService)
@@ -268,7 +310,12 @@ class PortfolioController extends Controller
         }
 
         $template = $portfolio->template;
-        $html = Storage::get($template->file_path);
+        $html = $template?->html();
+
+        if ($html === null) {
+            abort(404, 'File template tidak ditemukan.');
+        }
+
         $data = $templateService->transform($portfolio->data);
         $rendered = app(TemplateController::class)
             ->renderTemplate($html, $data);
@@ -289,7 +336,7 @@ class PortfolioController extends Controller
 
         $data = $templateService->transform($portfolio->data);
 
-        $html = view('templates.website', $data)->render();
+        $html = view($this->websiteTemplateView($portfolio), $data)->render();
 
         return response($html)
             ->header('Content-Type', 'text/html')
@@ -306,7 +353,12 @@ class PortfolioController extends Controller
         }
 
         $template = $portfolio->template;
-        $html = \Storage::get($template->file_path);
+        $html = $template?->html();
+
+        if ($html === null) {
+            abort(404, 'File template tidak ditemukan.');
+        }
+
         $data = $templateService->transform($portfolio->data);
 
         // gunakan mapping yang sudah Anda punya
@@ -546,11 +598,9 @@ class PortfolioController extends Controller
 
         $data = $templateService->transform($portfolio->data);
 
-        $websiteTemplate = in_array($portfolio->website_template, $this->allowedWebsiteTemplates(), true)
-            ? $portfolio->website_template
-            : 'template1';
+        $template = $this->websiteTemplateView($portfolio);
 
-        return view('templates.'.$websiteTemplate, $data);
+        return view($template, $data);
     }
 
     public function previewPartial($id)

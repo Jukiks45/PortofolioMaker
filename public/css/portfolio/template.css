@@ -185,6 +185,61 @@
 
 
 /* =========================
+   PREVIEW FALLBACK
+   (dipakai saat file gambar preview belum tersedia)
+========================= */
+
+.template-preview.has-fallback {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(79, 70, 229, .18) 0%, transparent 55%),
+        linear-gradient(135deg, #eef2ff 0%, #f8fafc 60%, #e0e7ff 100%);
+}
+
+.preview-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    text-align: center;
+}
+
+.preview-fallback .pf-initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: .25rem;
+    border-radius: 1rem;
+    background: #ffffff;
+    color: #4f46e5;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -.05em;
+    box-shadow: 0 8px 20px -10px rgba(79, 70, 229, .55);
+}
+
+.preview-fallback .pf-title {
+    font-size: .8rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+}
+
+.preview-fallback .pf-cat {
+    font-size: .6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: #64748b;
+}
+
+
+/* =========================
     RESPONSIVE GRID
 ========================= */
 

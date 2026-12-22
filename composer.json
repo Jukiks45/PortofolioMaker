@@ -9,7 +9,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2.36",
+        "php": "~8.2.36 || ~8.3.37 || ~8.4.28 || ~8.5.13 || >=8.6.0",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "midtrans/midtrans-php": "^2.6.2"
@@ -57,6 +57,9 @@
         ],
         "security:check": [
             "@php artisan security:check"
+        ],
+        "check-php": [
+            "@php scripts/check-php-security.php"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

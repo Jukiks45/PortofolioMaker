@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,8 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Run the UserSeeder to create admin user
-        $this->call(UserSeeder::class);
-
+        // Admin user + template CV bawaan (idempotent, aman dijalankan ulang).
+        $this->call([
+            UserSeeder::class,
+            TemplateSeeder::class,
+        ]);
     }
 }

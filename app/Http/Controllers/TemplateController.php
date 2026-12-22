@@ -47,6 +47,15 @@ class TemplateController extends Controller
 
     public function renderTemplate($html, $data)
     {
+        // 0. CONDITIONAL BLOCK: {{#if key}}...{{/if}}
+        $html = preg_replace_callback(
+            '/\{\{#if\s+([A-Za-z0-9_]+)\}\}(.*?)\{\{\/if\}\}/s',
+            function ($matches) use ($data) {
+                return !empty($data[$matches[1]]) ? $matches[2] : '';
+            },
+            $html
+        );
+
         // 1. HANDLE LOOP
         foreach ($data as $key => $value) {
             if (is_array($value)) {
@@ -95,7 +104,12 @@ class TemplateController extends Controller
             abort(404, 'Template belum dipilih');
         }
 
-        $html = Storage::get($template->file_path);
+        $html = $template->html();
+
+        if ($html === null) {
+            abort(404, 'File template tidak ditemukan');
+        }
+
         $data = $templateService->transform($portfolio->data);
 
         // debug mode

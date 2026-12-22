@@ -46,10 +46,24 @@
             <div class="template-grid">
                 {{-- Anggap semua di DB saat ini adalah CV --}}
                 @foreach($templates as $template)
+                    @php
+                        $previewFile = $template->image_path ? public_path('storage/' . $template->image_path) : null;
+                        $hasPreview = $previewFile && file_exists($previewFile);
+                    @endphp
                     <div class="template-card {{ ($portfolio->template_id == $template->id || session('selected_template_id') == $template->id) ? 'selected' : '' }}" 
                         data-type="cv" data-id="{{ $template->id }}" onclick="selectTemplate('{{ $template->id }}', 'cv', this)">
-                        <div class="template-preview">
-                            <img src="{{ asset('storage/' . $template->image_path) }}" alt="{{ $template->title }}">
+                        <div class="template-preview {{ $hasPreview ? '' : 'has-fallback' }}">
+                            @if($hasPreview)
+                                <img src="{{ asset('storage/' . $template->image_path) }}" alt="{{ $template->title }}">
+                            @else
+                                <div class="preview-fallback">
+                                    <span class="pf-initial">{{ strtoupper(substr($template->title, 0, 1)) }}</span>
+                                    <span class="pf-title">{{ $template->title }}</span>
+                                    @if($template->category_name)
+                                        <span class="pf-cat">{{ $template->category_name }}</span>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                         <div class="template-info">
                             <div class="template-name">{{ $template->title }}</div>
@@ -69,10 +83,22 @@
         <div class="tab-pane fade" id="website-templates" role="tabpanel">
             <div class="template-grid">
                 @foreach($websiteTemplates as $wTpl)
+                    @php
+                        $previewFile = $wTpl->image_path ? public_path('storage/' . $wTpl->image_path) : null;
+                        $hasPreview = $previewFile && file_exists($previewFile);
+                    @endphp
                     <div class="template-card {{ $portfolio->website_template == $wTpl->id ? 'selected' : '' }}" 
                         data-type="website" data-id="{{ $wTpl->id }}" onclick="selectTemplate('{{ $wTpl->id }}', 'website', this)">
-                        <div class="template-preview">
-                            <img src="{{ asset('storage/' . $wTpl->image_path) }}" alt="{{ $wTpl->title }}">
+                        <div class="template-preview {{ $hasPreview ? '' : 'has-fallback' }}">
+                            @if($hasPreview)
+                                <img src="{{ asset('storage/' . $wTpl->image_path) }}" alt="{{ $wTpl->title }}">
+                            @else
+                                <div class="preview-fallback">
+                                    <span class="pf-initial">{{ strtoupper(substr($wTpl->title, 0, 1)) }}</span>
+                                    <span class="pf-title">{{ $wTpl->title }}</span>
+                                    <span class="pf-cat">{{ $wTpl->category_name }}</span>
+                                </div>
+                            @endif
                         </div>
                         <div class="template-info">
                             <div class="template-name">{{ $wTpl->title }}</div>
